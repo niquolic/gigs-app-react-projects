@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOrigin } from "@/lib/request-origin";
 
 const API_URL = (process.env.GIGS_API_URL || "https://springboot-backend-513726246973.europe-west1.run.app").replace(/\/$/, "");
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin && origin !== request.nextUrl.origin) {
+  if (isCrossOrigin(request)) {
     return NextResponse.json({ message: "Cross-origin request rejected." }, { status: 403 });
   }
   try {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { isCrossOrigin } from "@/lib/request-origin";
 
 const API_URL = (process.env.GIGS_API_URL || "https://springboot-backend-513726246973.europe-west1.run.app").replace(/\/$/, "");
 const ROUTES: Record<string, string[]> = {
@@ -11,6 +12,8 @@ const ROUTES: Record<string, string[]> = {
   getStatsOfUser: ["GET"],
   getGigStats: ["GET"],
   getCountryStatsOfUser: ["GET"],
+  getVenueStatsOfUser: ["GET"],
+  getYearStatsOfUser: ["GET"],
   "user/preferences": ["GET", "PUT"],
 };
 
@@ -21,8 +24,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return NextResponse.json({ message: "Endpoint not found." }, { status: 404 });
   }
   if (request.method !== "GET") {
-    const origin = request.headers.get("origin");
-    if (origin && origin !== request.nextUrl.origin) {
+    if (isCrossOrigin(request)) {
       return NextResponse.json({ message: "Cross-origin request rejected." }, { status: 403 });
     }
   }

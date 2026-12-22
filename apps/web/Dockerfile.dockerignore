@@ -1,0 +1,14 @@
+# Lu automatiquement par BuildKit avec apps/web/Dockerfile : seuls ces fichiers entrent dans le contexte.
+*
+!package.json
+!package-lock.json
+!apps/web
+!packages/shared
+
+**/node_modules
+**/.next
+**/.expo
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/.DS_Store

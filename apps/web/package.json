@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@gigs/shared": "*",
+    "fflate": "^0.8.4",
     "next": "^16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

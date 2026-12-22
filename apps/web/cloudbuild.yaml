@@ -1,0 +1,16 @@
+# À lancer depuis la racine du monorepo :
+#   gcloud builds submit --config apps/web/cloudbuild.yaml \
+#     --substitutions _IMAGE=...,_SITE_URL=https://... .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args:
+      - build
+      - --platform=linux/amd64
+      - --file=apps/web/Dockerfile
+      - --build-arg=NEXT_PUBLIC_SITE_URL=${_SITE_URL}
+      - --tag=${_IMAGE}
+      - .
+images:
+  - ${_IMAGE}

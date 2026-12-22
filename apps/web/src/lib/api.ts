@@ -1,4 +1,5 @@
 import { createGigsApi } from "@gigs/shared/api/create-gigs-api";
+import type { GigStats } from "@gigs/shared/api/contracts";
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api/backend${path.startsWith("/") ? path : `/${path}`}`, {
@@ -17,4 +18,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
-export const api = createGigsApi(request);
+export type VenueStat = { venue: string; city: string; count: number };
+export type VenueStatsPage = { content: VenueStat[]; page: number; size: number; hasNext: boolean };
+export type YearStat = { year: number; count: number };
+export type YearStatsPage = { content: YearStat[]; page: number; size: number; hasNext: boolean };
+export type WebGigStats = GigStats & { totalNumberOfBands?: number };
+
+export const api = {
+  ...createGigsApi(request),
+  getVenueStats: (page = 0) => request<VenueStatsPage>(`/getVenueStatsOfUser?page=${page}`),
+  getYearStats: (page = 0) => request<YearStatsPage>(`/getYearStatsOfUser?page=${page}`),
+  getGigStats: () => request<WebGigStats>("/getGigStats"),
+};

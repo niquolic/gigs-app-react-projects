@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 const API_URL = (process.env.GIGS_API_URL || "https://springboot-backend-513726246973.europe-west1.run.app").replace(/\/$/, "");
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   const token = (await cookies()).get("gigs_token")?.value;
   if (token) {
     try {
@@ -17,7 +17,8 @@ export async function POST(request: NextRequest) {
       // Always clear the browser session, even if revocation is temporarily unavailable.
     }
   }
-  const response = NextResponse.redirect(new URL("/", request.url), 303);
+  // Relative redirect: request.url holds the container address, not the public one.
+  const response = new NextResponse(null, { status: 303, headers: { Location: "/" } });
   response.cookies.set("gigs_token", "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
