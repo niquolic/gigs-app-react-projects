@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const features = [
-  { icon: "🎟️", title: "Tous tes concerts, enfin réunis", text: "Retrouve chaque date, chaque salle, chaque ville et chaque groupe dans un historique personnel simple à compléter." },
+  { icon: "🎟️", title: "Tous tes concerts, enfin réunis", text: "Retrouve chaque date, chaque lieu, chaque ville et chaque groupe dans un historique personnel simple à compléter." },
   { icon: "📊", title: "Ton année en musique", text: "Découvre combien de concerts tu as vus, les groupes que tu as le plus suivis et les pays où la musique t'a emmené." },
   { icon: "🌍", title: "Une collection qui te ressemble", text: "Ajoute tes concerts passés, retrouve tes souvenirs et garde une trace de ton parcours de fan." },
 ];

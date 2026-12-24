@@ -28,7 +28,7 @@ GIGS_API_URL=https://springboot-backend-513726246973.europe-west1.run.app
 NEXT_PUBLIC_SITE_URL=https://your-public-domain.example
 ```
 
-Start the web application with `npm run dev:web`, or the mobile application with `npm run dev:mobile`.
+Start the web application with `npm run dev:web`, which uses the API above, or with `npm run dev:web:local`, which uses a backend running on `http://localhost:8080`. Start the mobile application with `npm run dev:mobile`.
 
 ## Quality checks
 

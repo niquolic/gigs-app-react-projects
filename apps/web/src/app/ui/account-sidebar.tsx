@@ -2,6 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import type { AppLanguage, UserPreferences } from "@gigs/shared/api/contracts";
+import type { Messages } from "../../lib/messages";
+import Button from "./button";
+import { CurrencyOptions, LanguageOptions } from "./preference-options";
+import Select from "./select";
 
 type AccountSidebarProps = {
   open: boolean;
@@ -12,10 +16,10 @@ type AccountSidebarProps = {
   canExport: boolean;
   saving: boolean;
   status: { error: boolean; message: string } | null;
-  labels: { account: string; language: string; currency: string; logout: string; close: string; exportGigs: string; exportHint: string; noGigs: string };
+  labels: Messages;
 };
 
-const SELECT_CLASS = `mt-2 block w-full appearance-none rounded-xl border border-white/10 bg-[#0d1423] bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%2394a3b8'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E")] bg-[position:right_1rem_center] bg-no-repeat py-3 pl-4 pr-10 text-sm font-normal text-white outline-none transition focus-visible:border-indigo-400 disabled:cursor-wait disabled:opacity-60`;
+const SELECT = "mt-2 block w-full rounded-xl border border-white/10 bg-[#0d1423] py-3 pl-4 text-sm font-semibold text-white outline-none transition focus-visible:border-indigo-400";
 
 export default function AccountSidebar({ open, onClose, preferences, onChange, onExport, canExport, saving, status, labels }: AccountSidebarProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -39,32 +43,27 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
       <div className="flex h-full flex-col overflow-y-auto p-6">
         <div className="mb-8 flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold text-white" id="account-sidebar-title">{labels.account}</h2>
-          <button className="grid size-9 place-items-center rounded-lg border border-white/10 bg-white/5 text-xl text-slate-300 transition hover:bg-white/10" type="button" onClick={onClose} aria-label={labels.close}>×</button>
+          <Button variant="icon" className="size-9 rounded-lg hover:bg-white/10" onClick={onClose} aria-label={labels.close}>×</Button>
         </div>
         <div className="space-y-5">
           <label className="block text-sm font-semibold text-slate-300">{labels.language}
-            <select className={SELECT_CLASS} disabled={saving} value={preferences.language} onChange={(event) => onChange({ ...preferences, language: event.target.value as AppLanguage })}>
-              <option value="fr">Français</option>
-              <option value="en">English</option>
-            </select>
+            <Select className={SELECT} disabled={saving} value={preferences.language} onChange={(event) => onChange({ ...preferences, language: event.target.value as AppLanguage })}>
+              <LanguageOptions />
+            </Select>
           </label>
           <label className="block text-sm font-semibold text-slate-300">{labels.currency}
-            <select className={SELECT_CLASS} disabled={saving} value={preferences.currency} onChange={(event) => onChange({ ...preferences, currency: event.target.value })}>
-              <option value="EUR">EUR — Euro</option>
-              <option value="USD">USD — US dollar</option>
-              <option value="GBP">GBP — Pound sterling</option>
-              <option value="CHF">CHF — Swiss franc</option>
-              <option value="CAD">CAD — Canadian dollar</option>
-            </select>
+            <Select className={SELECT} disabled={saving} value={preferences.currency} onChange={(event) => onChange({ ...preferences, currency: event.target.value })}>
+              <CurrencyOptions language={preferences.language} />
+            </Select>
           </label>
           <div>
-            <button className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-60" type="button" disabled={!canExport} aria-describedby="account-export-hint" onClick={onExport}>{labels.exportGigs}</button>
+            <Button variant="secondary" size="large" className="w-full" disabled={!canExport} aria-describedby="account-export-hint" onClick={onExport}>{labels.exportGigs}</Button>
             <p className="mt-2 text-xs leading-5 text-slate-400" id="account-export-hint">{canExport ? labels.exportHint : labels.noGigs}</p>
           </div>
           <p className={`min-h-5 text-sm ${status?.error ? "text-rose-200" : "text-indigo-200"}`} role="status">{status?.message}</p>
         </div>
         <form className="mt-auto pt-6" action="/api/auth/logout" method="post">
-          <button className="w-full rounded-xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-400/20" type="submit">{labels.logout}</button>
+          <Button variant="danger" size="large" className="w-full" type="submit">{labels.logout}</Button>
         </form>
       </div>
     </dialog>

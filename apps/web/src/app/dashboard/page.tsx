@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import DashboardClient from "./dashboard-client";
+import HomeView from "./home-view";
 
-export const metadata: Metadata = { title: "Mon espace", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Accueil" };
 
-export default async function DashboardPage() {
-  const token = (await cookies()).get("gigs_token")?.value;
-  if (!token) redirect("/login");
-  return <DashboardClient />;
+export default function HomePage() {
+  return <HomeView />;
 }

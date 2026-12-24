@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isCrossOrigin } from "@/lib/request-origin";
+import { BACKEND_URL, SESSION_COOKIE } from "@/lib/backend";
 
-const API_URL = (process.env.GIGS_API_URL || "https://springboot-backend-513726246973.europe-west1.run.app").replace(/\/$/, "");
 const ROUTES: Record<string, string[]> = {
   getGigsByUserId: ["GET"],
   getGigById: ["GET"],
@@ -11,9 +11,11 @@ const ROUTES: Record<string, string[]> = {
   deleteGig: ["DELETE"],
   getStatsOfUser: ["GET"],
   getGigStats: ["GET"],
-  getCountryStatsOfUser: ["GET"],
+  getCountryRankingOfUser: ["GET"],
   getVenueStatsOfUser: ["GET"],
   getYearStatsOfUser: ["GET"],
+  getGigsPerYearOfUser: ["GET"],
+  getRatingStatsOfUser: ["GET"],
   "user/preferences": ["GET", "PUT"],
 };
 
@@ -28,9 +30,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       return NextResponse.json({ message: "Cross-origin request rejected." }, { status: 403 });
     }
   }
-  const token = (await cookies()).get("gigs_token")?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return NextResponse.json({ message: "Session expirée. Reconnecte-toi." }, { status: 401 });
-  const upstreamUrl = new URL(`/${endpoint}`, API_URL);
+  const upstreamUrl = new URL(`/${endpoint}`, BACKEND_URL);
   request.nextUrl.searchParams.forEach((value, key) => upstreamUrl.searchParams.append(key, value));
   try {
     const upstream = await fetch(upstreamUrl, {

@@ -1,5 +1,6 @@
 import { createGigsApi } from "@gigs/shared/api/create-gigs-api";
 import type { GigStats } from "@gigs/shared/api/contracts";
+import type { CountryStat, Gig as SharedGig } from "@gigs/shared/types/gig";
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api/backend${path.startsWith("/") ? path : `/${path}`}`, {
@@ -18,15 +19,25 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+/** The rating (0.5 to 5) and the review are optional, and only known by the web app for now. */
+export type Gig = SharedGig & { rating?: number | null; review?: string | null };
+export type GigValues = { bands: string[]; date: string; city: string; country: string; venue: string; price: number; rating: number | null; review: string | null };
+export type RatingStats = { average: number | null; count: number; distribution: { rating: number; count: number }[] };
+/** One page of a paginated list, as the backend sends it. */
+export type Page<T> = { content: T[]; page: number; size: number; hasNext: boolean };
 export type VenueStat = { venue: string; city: string; count: number };
-export type VenueStatsPage = { content: VenueStat[]; page: number; size: number; hasNext: boolean };
 export type YearStat = { year: number; count: number };
-export type YearStatsPage = { content: YearStat[]; page: number; size: number; hasNext: boolean };
 export type WebGigStats = GigStats & { totalNumberOfBands?: number };
 
 export const api = {
   ...createGigsApi(request),
-  getVenueStats: (page = 0) => request<VenueStatsPage>(`/getVenueStatsOfUser?page=${page}`),
-  getYearStats: (page = 0) => request<YearStatsPage>(`/getYearStatsOfUser?page=${page}`),
+  getGigs: () => request<Gig[]>("/getGigsByUserId"),
+  addGig: (values: GigValues) => request<Gig>("/addGigToList", { method: "POST", body: JSON.stringify(values) }),
+  editGig: (values: GigValues & { id: string }) => request<Gig>("/editGig", { method: "POST", body: JSON.stringify(values) }),
+  getGigsPerYear: () => request<YearStat[]>("/getGigsPerYearOfUser"),
+  getRatingStats: () => request<RatingStats>("/getRatingStatsOfUser"),
+  getCountryRanking: (page = 0) => request<Page<CountryStat>>(`/getCountryRankingOfUser?page=${page}`),
+  getVenueStats: (page = 0) => request<Page<VenueStat>>(`/getVenueStatsOfUser?page=${page}`),
+  getYearStats: (page = 0) => request<Page<YearStat>>(`/getYearStatsOfUser?page=${page}`),
   getGigStats: () => request<WebGigStats>("/getGigStats"),
 };

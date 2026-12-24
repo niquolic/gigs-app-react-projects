@@ -2,10 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Alert from "./alert";
+import Button from "./button";
+import { CurrencyOptions, LanguageOptions } from "./preference-options";
+import Select from "./select";
 
 type Props = { mode: "login" | "register" };
 
-const fieldClass = "mt-2 block w-full rounded-xl border border-white/10 bg-[#080f1d] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/10";
+const fieldClass = "mt-2 block w-full rounded-xl border border-white/10 bg-[#080f1d] px-4 py-3 text-sm font-semibold text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/10";
 const labelClass = "mb-5 block text-sm font-semibold text-slate-300";
 
 export default function AuthForm({ mode }: Props) {
@@ -57,15 +61,15 @@ export default function AuthForm({ mode }: Props) {
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className={labelClass}>Langue
-            <select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as "fr" | "en")}><option value="fr">Français</option><option value="en">English</option></select>
+            <Select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as "fr" | "en")}><LanguageOptions /></Select>
           </label>
           <label className={labelClass}>Devise
-            <select className={fieldClass} value={currency} onChange={(event) => setCurrency(event.target.value)}><option value="EUR">EUR — Euro</option><option value="USD">USD — Dollar américain</option><option value="GBP">GBP — Livre sterling</option><option value="CHF">CHF — Franc suisse</option></select>
+            <Select className={fieldClass} value={currency} onChange={(event) => setCurrency(event.target.value)}><CurrencyOptions language="fr" /></Select>
           </label>
         </div>
       </>}
-      {error && <p className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert">{error}</p>}
-      <button className="mt-2 inline-flex w-full items-center justify-center rounded-xl bg-indigo-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-950/40 transition hover:-translate-y-0.5 hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60" disabled={loading}>{loading ? (mode === "login" ? "Connexion…" : "Création…") : (mode === "login" ? "Se connecter" : "Créer mon compte")}</button>
+      {error && <Alert className="mb-4">{error}</Alert>}
+      <Button className="mt-2 w-full" size="large" type="submit" disabled={loading}>{loading ? (mode === "login" ? "Connexion…" : "Création…") : (mode === "login" ? "Se connecter" : "Créer mon compte")}</Button>
     </form>
   );
 }

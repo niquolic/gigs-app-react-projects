@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import type { Gig } from "@gigs/shared/types/gig";
+import type { Gig } from "./api";
 
 type Cell = { column: number; value: string | number; style?: number };
 type Row = Cell[];

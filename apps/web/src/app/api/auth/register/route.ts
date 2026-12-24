@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCrossOrigin } from "@/lib/request-origin";
-
-const API_URL = (process.env.GIGS_API_URL || "https://springboot-backend-513726246973.europe-west1.run.app").replace(/\/$/, "");
+import { BACKEND_URL } from "@/lib/backend";
 
 export async function POST(request: NextRequest) {
   if (isCrossOrigin(request)) {
@@ -16,7 +15,7 @@ export async function POST(request: NextRequest) {
     }
     const language = "language" in data && (data.language === "fr" || data.language === "en") ? data.language : "en";
     const currency = "currency" in data && typeof data.currency === "string" && /^[A-Z]{3}$/.test(data.currency) ? data.currency : "EUR";
-    const upstream = await fetch(`${API_URL}/register`, {
+    const upstream = await fetch(`${BACKEND_URL}/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "text/plain" },
       body: JSON.stringify({ login: data.login.trim(), password: data.password, language, currency }),

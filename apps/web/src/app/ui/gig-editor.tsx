@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import type { Gig } from "@gigs/shared/types/gig";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
+import type { Gig, GigValues } from "../../lib/api";
+import { isUpcoming, isoDay } from "../../lib/format";
+import type { Messages } from "../../lib/messages";
+import Alert from "./alert";
+import Button from "./button";
+import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS } from "./field";
+import StarInput from "./star-input";
 import Combobox, { normalize, type ComboboxOption } from "./combobox";
 
-export type GigValues = { bands: string[]; date: string; city: string; country: string; venue: string; price: number };
-
 type FieldName = "bands" | "venue" | "city" | "country" | "date" | "price";
-type Draft = { bands: string[]; bandInput: string; venue: string; city: string; country: string; date: string; price: string };
+type Draft = { bands: string[]; bandInput: string; venue: string; city: string; country: string; date: string; price: string; rating: number | null; review: string };
 
 type GigEditorProps = {
   gig: Gig | null;
@@ -17,29 +21,13 @@ type GigEditorProps = {
   currency: string;
   onSave: (values: GigValues) => Promise<void>;
   onClose: () => void;
-  labels: {
-    greeting: string; add: string; editGig: string; close: string; cancel: string; create: string; update: string; savingGig: string; error: string;
-    artists: string; artistsHint: string; artistsPlaceholder: string; removeArtist: string;
-    venue: string; venuePlaceholder: string; city: string; cityPlaceholder: string; country: string; countryPlaceholder: string;
-    date: string; today: string; yesterday: string; price: string; priceHint: string;
-    artistsRequired: string; fieldRequired: string; priceInvalid: string; discardGig: string;
-  };
+  labels: Messages;
 };
 
 const FIELD_ORDER: FieldName[] = ["bands", "venue", "city", "country", "date", "price"];
-const BOX = "w-full rounded-xl border bg-[#0b1220] text-base text-white transition";
-// globals.css sets `font: inherit` on buttons outside any cascade layer: font utilities on buttons need `!`.
-const BOX_OK = "border-white/15 hover:border-white/25";
-const BOX_ERROR = "border-rose-400/70";
-const INPUT = `${BOX} block h-12 px-4 outline-none placeholder:text-slate-500 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/15`;
+const INPUT = `${BOX} ${FOCUS} block h-12 px-4`;
 
 const splitBands = (value: string) => value.split(",").map((band) => band.trim()).filter(Boolean);
-
-function isoDay(offset: number) {
-  const day = new Date();
-  day.setDate(day.getDate() + offset);
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-}
 
 function parsePrice(value: string) {
   const compact = value.replace(/\s/g, "").replace(",", ".");
@@ -59,16 +47,6 @@ function rank(options: ComboboxOption[]) {
   return [...seen.values()].sort((a, b) => b.count - a.count).map((entry) => entry.option);
 }
 
-function Field({ id, label, error, hint, action, children }: { id: string; label: string; error?: string; hint?: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <div className="mb-2 flex h-5 items-center justify-between gap-2"><label className="text-sm font-semibold text-slate-200" htmlFor={id}>{label}</label>{action}</div>
-      <div className="relative">{children}</div>
-      {error ? <p className="mt-1.5 text-xs text-rose-300" id={`${id}-help`} role="alert">{error}</p> : hint && <p className="mt-1.5 text-xs text-slate-400" id={`${id}-help`}>{hint}</p>}
-    </div>
-  );
-}
-
 export default function GigEditor({ gig, gigs, language, currency, onSave, onClose, labels }: GigEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bandInputRef = useRef<HTMLInputElement>(null);
@@ -76,6 +54,7 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
     bands: gig?.bands ?? [], bandInput: "", venue: gig?.venue ?? "", city: gig?.city ?? "", country: gig?.country ?? "",
     date: gig?.date.slice(0, 10) ?? "",
     price: gig?.price == null ? "" : String(gig.price).replace(".", language === "fr" ? "," : "."),
+    rating: gig?.rating ?? null, review: gig?.review ?? "",
   }));
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -157,12 +136,14 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
 
     setSaving(true);
     try {
-      await onSave({ bands, date: draft.date, city: draft.city.trim(), country: draft.country.trim(), venue: draft.venue.trim(), price });
+      await onSave({ bands, date: draft.date, city: draft.city.trim(), country: draft.country.trim(), venue: draft.venue.trim(), price, rating: upcoming ? null : draft.rating, review: upcoming ? null : draft.review.trim() || null });
     } catch (cause) {
       setSaveError(cause instanceof Error && cause.message ? cause.message : labels.error);
       setSaving(false);
     }
   }
+
+  const upcoming = isUpcoming(draft.date);
 
   const fieldProps = (field: FieldName, hasHint = false) => ({
     id: `gig-${field}`,
@@ -184,7 +165,7 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
       <form noValidate onSubmit={submit} className="flex max-h-[92dvh] flex-col sm:max-h-[90dvh]">
         <header className="flex items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-7 sm:pt-7">
           <div><p className="text-[10px] font-bold uppercase tracking-[.15em] text-indigo-300">{labels.greeting}</p><h2 className="mt-1 text-xl font-bold tracking-tight text-white" id="gig-editor-title">{gig ? labels.editGig : labels.add}</h2></div>
-          <button className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-xl text-slate-300 transition hover:bg-white/10 hover:text-white" type="button" onClick={requestClose} aria-label={labels.close}>×</button>
+          <Button variant="icon" className="size-10 rounded-xl hover:bg-white/10 hover:text-white" onClick={requestClose} aria-label={labels.close}>×</Button>
         </header>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-1 sm:px-7">
@@ -213,7 +194,7 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
 
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
             <Field id="gig-date" label={labels.date} error={errors.date} action={<span className="flex gap-1">
-              {([[labels.yesterday, -1], [labels.today, 0]] as const).map(([label, offset]) => <button className="-my-1 rounded-lg px-2 py-1 text-xs! font-semibold! text-indigo-300 transition hover:bg-indigo-400/15 hover:text-white" type="button" key={offset} onClick={() => update({ date: isoDay(offset) })}>{label}</button>)}
+              {([[labels.yesterday, -1], [labels.today, 0]] as const).map(([label, offset]) => <Button variant="chip" className="-my-1 px-2 py-1" key={offset} onClick={() => update({ date: isoDay(offset) })}>{label}</Button>)}
             </span>}>
               <input {...fieldProps("date")} className={`${inputClass("date")} appearance-none text-left`} type="date" value={draft.date} onChange={(event) => update({ date: event.target.value })} />
             </Field>
@@ -222,13 +203,20 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-slate-400" aria-hidden="true">{currencySymbol}</span>
             </Field>
           </div>
+
+          {upcoming ? <p className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-slate-400">{labels.afterGig}</p> : <>
+            <StarInput value={draft.rating} onChange={(rating) => update({ rating })} language={language} labels={labels} />
+            <Field id="gig-review" label={labels.review}>
+              <textarea id="gig-review" className={`${BOX} ${BOX_OK} ${FOCUS} block min-h-24 resize-y px-4 py-3`} maxLength={2000} placeholder={labels.reviewPlaceholder} value={draft.review} onChange={(event) => update({ review: event.target.value })} />
+            </Field>
+          </>}
         </div>
 
         <footer className="border-t border-white/10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-7 sm:pb-5">
-          {saveError && <p className="mb-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" role="alert">{saveError}</p>}
+          {saveError && <Alert className="mb-3">{saveError}</Alert>}
           <div className="flex justify-end gap-3">
-            <button className="inline-flex h-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 text-sm! font-semibold! text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-60" type="button" disabled={saving} onClick={requestClose}>{labels.cancel}</button>
-            <button className="inline-flex h-12 flex-1 items-center justify-center rounded-xl bg-indigo-500 px-5 text-sm! font-semibold! text-white shadow-lg shadow-indigo-950/40 transition hover:bg-indigo-400 disabled:cursor-wait disabled:opacity-60 sm:flex-none" type="submit" disabled={saving}>{saving ? labels.savingGig : gig ? labels.update : labels.create}</button>
+            <Button variant="secondary" size="large" disabled={saving} onClick={requestClose}>{labels.cancel}</Button>
+            <Button size="large" className="flex-1 sm:flex-none" type="submit" disabled={saving}>{saving ? labels.savingGig : gig ? labels.update : labels.create}</Button>
           </div>
         </footer>
       </form>
