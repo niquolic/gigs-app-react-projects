@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace @gigs/web",
+    "dev:web:local": "GIGS_API_URL=http://localhost:8080 npm run dev:web",
     "build:web": "npm run build --workspace @gigs/web",
     "typecheck:web": "npm run typecheck --workspace @gigs/web",
     "typecheck:mobile": "npm run typecheck --workspace @gigs/mobile",
