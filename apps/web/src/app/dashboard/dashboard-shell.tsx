@@ -8,6 +8,7 @@ import { api, type Account, type Gig, type GigValues } from "../../lib/api";
 import { gigsWorkbook, WORKBOOK_NAME } from "../../lib/gigs-workbook";
 import { messages, type Messages } from "../../lib/messages";
 import { ApiError } from "../../lib/request";
+import { returnPath, withReturnPath } from "../../lib/return-path";
 import { downloadWorkbook } from "../../lib/xlsx-writer";
 import AccountSidebar from "../ui/account-sidebar";
 import Alert from "../ui/alert";
@@ -68,10 +69,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       setVersion((current) => current + 1);
       setReady(true);
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 401) router.replace("/login");
+      if (cause instanceof ApiError && cause.status === 401) router.replace(withReturnPath("/login", returnPath(pathname)));
       else setError(cause instanceof Error ? cause.message : "");
     }
-  }, [router]);
+  }, [router, pathname]);
 
   useEffect(() => { void load(); }, [load]);
 

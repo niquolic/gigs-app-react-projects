@@ -5,10 +5,12 @@ import { stubBackend } from "../../../test/backend";
 import type { Account } from "../../lib/api";
 import { messages } from "../../lib/messages";
 import AccountEmail from "./account-email";
+import AccountLogin from "./account-login";
+import AccountProfile from "./account-profile";
 import DeleteAccount from "./delete-account";
 
 const t = messages.fr;
-const NO_EMAIL: Account = { login: "alice", email: null, pendingEmail: null };
+const NO_EMAIL: Account = { login: "alice", loginShareable: true, email: null, pendingEmail: null, profile: { isPublic: false, showReviews: false, showUpcoming: false } };
 const PENDING: Account = { ...NO_EMAIL, pendingEmail: "alice@example.test" };
 
 async function addEmail(onChange: (account: Account) => void) {
@@ -66,4 +68,41 @@ it("keeps the account when the password is wrong", async () => {
   await deleteAccount(onDeleted);
   expect(screen.getByRole("alert").textContent).toContain(t.wrongPassword);
   expect(onDeleted).not.toHaveBeenCalled();
+});
+
+it("makes the profile public, then shows its link", async () => {
+  const onChange = vi.fn();
+  const calls = stubBackend({ "PUT /user/profile": { body: PENDING } });
+  render(<AccountProfile account={NO_EMAIL} onChange={onChange} labels={t} />);
+  expect(screen.queryByText(/\/u\/alice/)).toBeNull();
+  await userEvent.click(screen.getByLabelText(t.publicProfileOn));
+  expect(calls[0].body).toEqual({ isPublic: true, showReviews: false, showUpcoming: false });
+  expect(onChange).toHaveBeenCalledWith(PENDING);
+});
+
+it("keeps the other choices when one changes", async () => {
+  const calls = stubBackend({ "PUT /user/profile": { body: NO_EMAIL } });
+  render(<AccountProfile account={{ ...NO_EMAIL, profile: { isPublic: true, showReviews: true, showUpcoming: false } }} onChange={() => undefined} labels={t} />);
+  expect(screen.getByRole("link", { name: t.openProfile }).getAttribute("href")).toBe("/u/alice");
+  await userEvent.click(screen.getByLabelText(t.showUpcoming));
+  expect(calls[0].body).toEqual({ isPublic: true, showReviews: true, showUpcoming: true });
+});
+
+it("asks for another login when the current one does not fit in a link", () => {
+  render(<AccountProfile account={{ ...NO_EMAIL, login: "alice@example.test", loginShareable: false }} onChange={() => undefined} labels={t} />);
+  expect((screen.getByLabelText(t.publicProfileOn) as HTMLInputElement).disabled).toBe(true);
+  expect(screen.getByText(t.loginNotShareable)).toBeTruthy();
+});
+
+it("changes the login with the password, and says when it is taken", async () => {
+  const onChange = vi.fn();
+  const calls = stubBackend({ "PUT /user/login": { status: 409, body: { code: "LOGIN_TAKEN" } } });
+  render(<AccountLogin account={NO_EMAIL} onChange={onChange} labels={t} />);
+  await userEvent.click(screen.getByRole("button", { name: t.changeLogin }));
+  await userEvent.type(screen.getByLabelText(t.newLogin), "bob");
+  await userEvent.type(screen.getByLabelText(t.currentPassword), "correct-horse");
+  await userEvent.click(screen.getByRole("button", { name: t.saveLogin }));
+  expect(calls[0].body).toEqual({ login: "bob", password: "correct-horse" });
+  expect(screen.getByRole("alert").textContent).toContain(t.loginTaken);
+  expect(onChange).not.toHaveBeenCalled();
 });

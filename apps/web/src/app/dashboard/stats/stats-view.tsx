@@ -8,6 +8,7 @@ import ColumnChart from "../../ui/column-chart";
 import FirstGigs from "../../ui/first-gigs";
 import Panel, { PageTitle, StatTile } from "../../ui/panel";
 import Ranking, { toRanking } from "../../ui/ranking";
+import { yearColumns } from "../../../lib/year-columns";
 import { useDashboard } from "../dashboard-shell";
 
 // Defined once, outside the component: a new function would make the ranking reload.
@@ -15,19 +16,6 @@ const loadBands = async (page: number) => toRanking(await api.getBandStats(page)
 const loadCountries = async (page: number) => toRanking(await api.getCountryRanking(page), (item) => ({ key: item.country, name: item.country, count: item.count }));
 const loadVenues = async (page: number) => toRanking(await api.getVenueStats(page), (item) => ({ key: JSON.stringify([item.venue, item.city]), name: item.venue, detail: item.city, count: item.count }));
 const loadYears = async (page: number) => toRanking(await api.getYearStats(page), (item) => ({ key: String(item.year), name: String(item.year), count: item.count }));
-
-/** Adds the years without gigs, so that the time axis has no hole. */
-function yearColumns(years: YearStat[]) {
-  if (years.length === 0) return [];
-  const counts = new Map(years.map((item) => [item.year, item.count]));
-  const first = years[0].year;
-  const last = years[years.length - 1].year;
-  const step = Math.ceil((last - first + 1) / 6);
-  return Array.from({ length: last - first + 1 }, (_, index) => {
-    const year = first + index;
-    return { key: String(year), name: String(year), tick: (last - year) % step === 0 ? String(year) : "", count: counts.get(year) ?? 0 };
-  });
-}
 
 export default function StatsView() {
   const { gigs, version, preferences: { language, currency }, t } = useDashboard();

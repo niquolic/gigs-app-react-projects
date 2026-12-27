@@ -39,6 +39,14 @@ it("opens the routes of forgotten passwords, without forwarding the session", as
   expect(forwardedHeaders().has("Authorization")).toBe(false);
 });
 
+it("keeps the profiles for people who are logged in", async () => {
+  expect((await call("GET", "profiles")).status).toBe(401);
+  expect((await call("GET", "profiles/gigs")).status).toBe(401);
+  session.token = "jwt";
+  expect((await call("GET", "profiles")).status).toBe(204);
+  expect(forwardedHeaders().get("Authorization")).toBe("Bearer jwt");
+});
+
 it("refuses unknown routes, wrong methods and other sites", async () => {
   session.token = "jwt";
   expect((await call("GET", "actuator/env")).status).toBe(404);

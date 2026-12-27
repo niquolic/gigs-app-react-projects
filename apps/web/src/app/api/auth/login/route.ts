@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCrossOrigin } from "@/lib/request-origin";
-import { BACKEND_URL, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/backend";
+import { BACKEND_URL, DEVICE_COOKIE, DEVICE_COOKIE_OPTIONS, DEVICE_HEADER, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/backend";
 
 export async function POST(request: NextRequest) {
   if (isCrossOrigin(request)) {
@@ -13,9 +13,10 @@ export async function POST(request: NextRequest) {
         !body.login.trim() || !body.password) {
       return NextResponse.json({ message: "Renseigne ton identifiant et ton mot de passe." }, { status: 400 });
     }
+    const device = request.cookies.get(DEVICE_COOKIE)?.value;
     const upstream = await fetch(`${BACKEND_URL}/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/plain" },
+      headers: { "Content-Type": "application/json", Accept: "text/plain", ...(device ? { [DEVICE_HEADER]: device } : {}) },
       body: JSON.stringify({ login: body.login.trim(), password: body.password }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
@@ -27,6 +28,8 @@ export async function POST(request: NextRequest) {
     }
     const response = NextResponse.json({ authenticated: true });
     response.cookies.set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
+    const newDevice = upstream.headers.get(DEVICE_HEADER);
+    if (newDevice) response.cookies.set(DEVICE_COOKIE, newDevice, DEVICE_COOKIE_OPTIONS);
     return response;
   } catch {
     return NextResponse.json({ message: "Le serveur est momentanément indisponible." }, { status: 503 });

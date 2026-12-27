@@ -5,6 +5,8 @@ import type { AppLanguage, UserPreferences } from "@gigs/shared/api/contracts";
 import type { Account } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
 import AccountEmail from "./account-email";
+import AccountLogin from "./account-login";
+import AccountProfile from "./account-profile";
 import Button from "./button";
 import DeleteAccount from "./delete-account";
 import { CurrencyOptions, LanguageOptions } from "./preference-options";
@@ -51,7 +53,11 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
           <Button variant="icon" className="size-9 rounded-lg hover:bg-white/10" onClick={onClose} aria-label={labels.close}>×</Button>
         </div>
         <div className="space-y-5">
-          {account && <AccountEmail account={account} onChange={onAccountChange} labels={labels} />}
+          {account && <>
+            <AccountLogin account={account} onChange={onAccountChange} labels={labels} />
+            <AccountProfile account={account} onChange={onAccountChange} labels={labels} />
+            <AccountEmail account={account} onChange={onAccountChange} labels={labels} />
+          </>}
           <label className="block text-sm font-semibold text-slate-300">{labels.language}
             <Select className={SELECT} disabled={saving} value={preferences.language} onChange={(event) => onChange({ ...preferences, language: event.target.value as AppLanguage })}>
               <LanguageOptions />

@@ -6,15 +6,17 @@ import { useRouter } from "next/navigation";
 import { accountErrorMessage } from "../../lib/account-error";
 import { messages } from "../../lib/messages";
 import { ApiError } from "../../lib/request";
+import { withReturnPath } from "../../lib/return-path";
 import Alert from "./alert";
 import Button from "./button";
-import LabelledInput, { ACCOUNT_BOX, ACCOUNT_LABEL, MIN_PASSWORD_LENGTH } from "./labelled-input";
+import LabelledInput, { ACCOUNT_BOX, ACCOUNT_LABEL, LOGIN_FIELD, MIN_PASSWORD_LENGTH } from "./labelled-input";
 import { CurrencyOptions, LanguageOptions } from "./preference-options";
 import Select from "./select";
 
-type Props = { mode: "login" | "register" };
+/** `next` is the page to open once logged in. */
+type Props = { mode: "login" | "register"; next?: string };
 
-export default function AuthForm({ mode }: Props) {
+export default function AuthForm({ mode, next }: Props) {
   const router = useRouter();
   const registering = mode === "register";
   const [login, setLogin] = useState("");
@@ -45,7 +47,7 @@ export default function AuthForm({ mode }: Props) {
         setError(data?.code ? accountErrorMessage(new ApiError(response.status, "", data.code), messages.fr) : data?.message || messages.fr.genericError);
         return;
       }
-      router.push(mode === "login" ? "/dashboard" : "/login?notice=registered");
+      router.push(mode === "login" ? next ?? "/dashboard" : withReturnPath("/login?notice=registered", next));
       router.refresh();
     } catch {
       setError(messages.fr.genericError);
@@ -56,7 +58,7 @@ export default function AuthForm({ mode }: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <LabelledInput label="Identifiant" required maxLength={100} autoComplete="username" value={login} onValueChange={setLogin} placeholder="Ton identifiant" />
+      <LabelledInput label="Identifiant" {...(registering ? { ...LOGIN_FIELD, title: messages.fr.loginRules, hint: messages.fr.loginHint } : { required: true, maxLength: 100, autoComplete: "username" })} value={login} onValueChange={setLogin} placeholder="Ton identifiant" />
       {registering && <LabelledInput label="Adresse email" type="email" required maxLength={254} autoComplete="email" value={email} onValueChange={setEmail} placeholder="toi@exemple.fr" />}
       <LabelledInput label="Mot de passe" type="password" required minLength={registering ? MIN_PASSWORD_LENGTH : undefined} autoComplete={registering ? "new-password" : "current-password"} value={password} onValueChange={setPassword} placeholder="Ton mot de passe" />
       {!registering && <p className="text-right text-sm"><Link className="font-semibold text-indigo-300 hover:text-indigo-200" href="/forgot-password">Mot de passe oublié ?</Link></p>}

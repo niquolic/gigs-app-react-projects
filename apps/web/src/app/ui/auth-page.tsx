@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withReturnPath } from "../../lib/return-path";
 import AuthCard from "./auth-card";
 import AuthForm from "./auth-form";
 import Logo from "./logo";
@@ -9,11 +10,13 @@ type AuthPageProps = {
   pitch: { eyebrow: string; title: string; text: string; points: { icon: string; text: string }[] };
   card: { eyebrow: string; title: string; text: string };
   notice?: string;
+  /** Page to open once logged in, kept from one page to the other. */
+  next?: string;
   other: { question: string; label: string; href: string };
 };
 
 /** Shared layout of the login and register pages: pitch on the left, form on the right. */
-export default function AuthPage({ mode, pitch, card, notice, other }: AuthPageProps) {
+export default function AuthPage({ mode, pitch, card, notice, next, other }: AuthPageProps) {
   return (
     <main className="relative grid min-h-screen bg-ink text-slate-100 lg:grid-cols-2">
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-[radial-gradient(ellipse_at_15%_15%,rgba(99,102,241,0.22),transparent_55%),#0b1120] p-12 lg:flex xl:p-20">
@@ -29,9 +32,9 @@ export default function AuthPage({ mode, pitch, card, notice, other }: AuthPageP
       <section className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-md">
           <div className={`flex lg:hidden ${mode === "login" ? "mb-12" : "mb-8"}`}><Logo href="/" dot /></div>
-          <AuthCard {...card} footer={<>{other.question} <Link className="font-bold text-indigo-300 hover:text-indigo-200" href={other.href}>{other.label}</Link></>}>
+          <AuthCard {...card} footer={<>{other.question} <Link className="font-bold text-indigo-300 hover:text-indigo-200" href={withReturnPath(other.href, next)}>{other.label}</Link></>}>
             {notice && <Notice className="mb-6">{notice}</Notice>}
-            <AuthForm mode={mode} />
+            <AuthForm mode={mode} next={next} />
           </AuthCard>
           <Link className="mt-6 inline-block text-sm text-slate-500 transition hover:text-white" href="/">← Retour à l&apos;accueil</Link>
         </div>

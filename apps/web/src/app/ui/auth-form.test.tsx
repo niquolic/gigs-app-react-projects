@@ -9,8 +9,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 beforeEach(() => { router.push.mockReset(); });
 
-async function fillRegistration(confirmation: string) {
-  render(<AuthForm mode="register" />);
+async function fillRegistration(confirmation: string, next?: string) {
+  render(<AuthForm mode="register" next={next} />);
   await userEvent.type(screen.getByLabelText("Identifiant"), "alice");
   await userEvent.type(screen.getByLabelText("Adresse email"), "alice@example.test");
   await userEvent.type(screen.getByLabelText("Mot de passe"), "correct-horse");
@@ -47,4 +47,16 @@ it("explains that the login is blocked after too many attempts", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
   expect(screen.getByRole("alert").textContent).toContain("Trop de tentatives");
   expect(router.push).not.toHaveBeenCalled();
+});
+
+it("opens the requested profile after the login, and keeps it through the registration", async () => {
+  stubBackend({ "POST /api/auth/login": { body: {} }, "POST /api/auth/register": { body: {} } });
+  const { unmount } = render(<AuthForm mode="login" next="/u/bob" />);
+  await userEvent.type(screen.getByLabelText("Identifiant"), "alice");
+  await userEvent.type(screen.getByLabelText("Mot de passe"), "correct-horse");
+  await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+  expect(router.push).toHaveBeenLastCalledWith("/u/bob");
+  unmount();
+  await fillRegistration("correct-horse", "/u/bob");
+  expect(router.push).toHaveBeenLastCalledWith("/login?notice=registered&next=%2Fu%2Fbob");
 });

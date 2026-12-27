@@ -1,6 +1,6 @@
 import { createGigsApi } from "@gigs/shared/api/create-gigs-api";
 import type { GigStats } from "@gigs/shared/api/contracts";
-import type { CountryStat, Gig as SharedGig } from "@gigs/shared/types/gig";
+import type { BandStat, CountryStat, Gig as SharedGig } from "@gigs/shared/types/gig";
 import type { ImportedGig } from "./gig-import";
 import { request, send } from "./request";
 
@@ -13,13 +13,36 @@ export type Page<T> = { content: T[]; page: number; size: number; hasNext: boole
 export type VenueStat = { venue: string; city: string; count: number };
 export type YearStat = { year: number; count: number };
 /** email is confirmed; pendingEmail still waits for its link to be used. */
-export type Account = { login: string; email: string | null; pendingEmail: string | null };
+export type Account = {
+  login: string;
+  /** Older accounts can have a login that does not fit in a link, such as an email address. */
+  loginShareable: boolean;
+  email: string | null;
+  pendingEmail: string | null;
+  profile: ProfileSettings;
+};
+export type ProfileSettings = { isPublic: boolean; showReviews: boolean; showUpcoming: boolean };
 export type VenueSuggestion = { name: string; city: string; country: string };
 /** Places recognised by the server. The countries are given by city. */
 export type KnownPlaces = { venues: VenueSuggestion[]; countries: Record<string, string> };
 export type NameKind = "artists" | "cities" | "countries";
 export type SuggestionKind = NameKind | "venues";
 export type WebGigStats = GigStats & { totalNumberOfBands?: number };
+
+/** Gig as the other users see it. */
+export type PublicGig = Pick<Gig, "bands" | "date" | "venue" | "city" | "country" | "rating" | "review">;
+export type PublicProfile = {
+  login: string;
+  totalGigs: number;
+  totalBands: number;
+  gigsThisYear: number;
+  averageRating: number | null;
+  topBands: BandStat[];
+  topVenues: VenueStat[];
+  gigsPerYear: YearStat[];
+  upcoming: PublicGig[];
+  gigs: Page<PublicGig>;
+};
 
 export const api = {
   ...createGigsApi(request),
@@ -37,7 +60,11 @@ export const api = {
   findPlaces: (venues: string[], cities: string[]) => send<KnownPlaces>("POST", "/suggestions/places", { venues, cities }),
   importGigs: (id: string, gigs: ImportedGig[]) => send<{ id: string; count: number }>("POST", "/gigs/import", { id, gigs }),
   cancelImport: (id: string) => request<void>(`/gigs/import?id=${id}`, { method: "DELETE" }),
+  getPublicProfile: (login: string) => request<PublicProfile>(`/profiles?login=${encodeURIComponent(login)}`),
+  getPublicGigs: (login: string, page: number) => request<Page<PublicGig>>(`/profiles/gigs?login=${encodeURIComponent(login)}&page=${page}`),
   getAccount: () => request<Account>("/user/account"),
+  changeLogin: (login: string, password: string) => send<Account>("PUT", "/user/login", { login, password }),
+  updateProfile: (settings: ProfileSettings) => send<Account>("PUT", "/user/profile", settings),
   changeEmail: (email: string, password: string) => send<Account>("PUT", "/user/email", { email, password }),
   resendConfirmation: () => send<void>("POST", "/user/email/resend"),
   deleteAccount: (password: string) => send<void>("POST", "/user/delete", { password }),
