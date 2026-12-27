@@ -1,6 +1,7 @@
 import { createGigsApi } from "@gigs/shared/api/create-gigs-api";
 import type { GigStats } from "@gigs/shared/api/contracts";
 import type { CountryStat, Gig as SharedGig } from "@gigs/shared/types/gig";
+import type { ImportedGig } from "./gig-import";
 import { request, send } from "./request";
 
 /** The rating (0.5 to 5) and the review are optional, and only known by the web app for now. */
@@ -14,6 +15,8 @@ export type YearStat = { year: number; count: number };
 /** email is confirmed; pendingEmail still waits for its link to be used. */
 export type Account = { login: string; email: string | null; pendingEmail: string | null };
 export type VenueSuggestion = { name: string; city: string; country: string };
+/** Places recognised by the server. The countries are given by city. */
+export type KnownPlaces = { venues: VenueSuggestion[]; countries: Record<string, string> };
 export type NameKind = "artists" | "cities" | "countries";
 export type SuggestionKind = NameKind | "venues";
 export type WebGigStats = GigStats & { totalNumberOfBands?: number };
@@ -31,6 +34,9 @@ export const api = {
   getGigStats: () => request<WebGigStats>("/getGigStats"),
   suggestNames: (kind: NameKind, text: string, signal?: AbortSignal) => request<string[]>(`/suggestions/${kind}?q=${encodeURIComponent(text)}`, { signal }),
   suggestVenues: (text: string, signal?: AbortSignal) => request<VenueSuggestion[]>(`/suggestions/venues?q=${encodeURIComponent(text)}`, { signal }),
+  findPlaces: (venues: string[], cities: string[]) => send<KnownPlaces>("POST", "/suggestions/places", { venues, cities }),
+  importGigs: (id: string, gigs: ImportedGig[]) => send<{ id: string; count: number }>("POST", "/gigs/import", { id, gigs }),
+  cancelImport: (id: string) => request<void>(`/gigs/import?id=${id}`, { method: "DELETE" }),
   getAccount: () => request<Account>("/user/account"),
   changeEmail: (email: string, password: string) => send<Account>("PUT", "/user/email", { email, password }),
   resendConfirmation: () => send<void>("POST", "/user/email/resend"),

@@ -16,6 +16,8 @@ const ROUTES: Record<string, string[]> = {
   getYearStatsOfUser: ["GET"],
   getGigsPerYearOfUser: ["GET"],
   getRatingStatsOfUser: ["GET"],
+  "gigs/import": ["POST", "DELETE"],
+  "suggestions/places": ["POST"],
   "suggestions/artists": ["GET"],
   "suggestions/venues": ["GET"],
   "suggestions/cities": ["GET"],

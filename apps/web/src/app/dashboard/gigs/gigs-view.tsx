@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import type { Gig } from "../../../lib/api";
-import Button from "../../ui/button";
-import { normalize } from "../../ui/combobox";
+import { normalize } from "../../../lib/text";
+import Button, { ButtonLink } from "../../ui/button";
 import { BOX, BOX_OK, FOCUS } from "../../ui/field";
+import FirstGigs from "../../ui/first-gigs";
 import GigRow from "../../ui/gig-row";
-import Panel, { PageTitle, SURFACE } from "../../ui/panel";
+import { PageTitle, SURFACE } from "../../ui/panel";
 import Select from "../../ui/select";
 import { useDashboard } from "../dashboard-shell";
 
@@ -59,8 +60,14 @@ export default function GigsView() {
 
   return (
     <>
-      <PageTitle title={t.navGigs} subtitle={t.gigsSubtitle} action={<Button size="medium" className="w-full sm:w-auto" onClick={openCreate}>＋ {t.add}</Button>} />
-      {gigs.length === 0 ? <Panel title={t.noGigs}><Button variant="link" onClick={openCreate}>{t.first} →</Button></Panel> : <>
+      <PageTitle title={t.navGigs} subtitle={t.gigsSubtitle} action={gigs.length > 0 && <div className="flex w-full gap-2 sm:w-auto sm:gap-3">
+        <ButtonLink variant="secondary" size="medium" href="/dashboard/import">{t.importGigs}</ButtonLink>
+        <Button size="medium" className="flex-1" onClick={openCreate}>＋ {t.add}</Button>
+      </div>} />
+      {gigs.length === 0 ? <>
+        <p className="mb-4 text-sm text-slate-400">{t.noGigs}</p>
+        <FirstGigs />
+      </> : <>
         <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-6" role="search">
           <input className={`${FIELD} col-span-2`} type="search" aria-label={t.search} placeholder={t.searchPlaceholder} value={filters.search} onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))} />
           {select("year", t.allYears, plain(options.years))}

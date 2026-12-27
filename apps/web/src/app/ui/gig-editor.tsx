@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
 import type { Gig, GigValues } from "../../lib/api";
+import { bandSplitter } from "../../lib/band-names";
 import { isUpcoming, isoDay } from "../../lib/format";
 import type { Messages } from "../../lib/messages";
+import { normalize } from "../../lib/text";
 import Alert from "./alert";
 import Button from "./button";
 import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS } from "./field";
 import StarInput from "./star-input";
-import { normalize } from "./combobox";
 import SharedCombobox, { nameOption, venueOption, type SharedOption } from "./shared-combobox";
 
 type FieldName = "bands" | "venue" | "city" | "country" | "date" | "price";
@@ -28,7 +29,7 @@ type GigEditorProps = {
 const FIELD_ORDER: FieldName[] = ["bands", "venue", "city", "country", "date", "price"];
 const INPUT = `${BOX} ${FOCUS} block h-12 px-4`;
 
-const splitBands = (value: string) => value.split(",").map((band) => band.trim()).filter(Boolean);
+const splitBands = (value: string) => bandSplitter([])(value).bands;
 
 function parsePrice(value: string) {
   const compact = value.replace(/\s/g, "").replace(",", ".");
@@ -100,7 +101,8 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
   }
 
   function handleBandInput(value: string) {
-    if (!value.includes(",")) { update({ bandInput: value }); return; }
+    // A quote opens a name that may hold a comma: it is read with Enter.
+    if (!value.includes(",") || value.trimStart().startsWith('"')) { update({ bandInput: value }); return; }
     // Everything before the last comma is complete; the rest is still being typed.
     const lastComma = value.lastIndexOf(",");
     update({ bands: withBands(splitBands(value.slice(0, lastComma))), bandInput: value.slice(lastComma + 1).trimStart() });

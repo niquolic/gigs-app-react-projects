@@ -5,6 +5,7 @@ import { api, type RatingStats, type WebGigStats, type YearStat } from "../../..
 import { formatMoney, formatRating, isUpcoming } from "../../../lib/format";
 import Alert from "../../ui/alert";
 import ColumnChart from "../../ui/column-chart";
+import FirstGigs from "../../ui/first-gigs";
 import Panel, { PageTitle, StatTile } from "../../ui/panel";
 import Ranking, { toRanking } from "../../ui/ranking";
 import { useDashboard } from "../dashboard-shell";
@@ -48,7 +49,7 @@ export default function StatsView() {
   const formatCount = (count: number) => `${count} ${count === 1 ? t.gigCountOne : t.gigCount}`;
   const ratingCounts = new Map(ratings?.distribution.map((item) => [item.rating, item.count]));
 
-  if (gigs.every((gig) => isUpcoming(gig.date))) return <><PageTitle title={t.statsTitle} /><p className="text-sm leading-6 text-slate-400">{t.noStats}</p></>;
+  if (gigs.every((gig) => isUpcoming(gig.date))) return <><PageTitle title={t.statsTitle} /><p className="mb-4 text-sm leading-6 text-slate-400">{t.noStats}</p>{gigs.length === 0 && <FirstGigs />}</>;
 
   return (
     <>

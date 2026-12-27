@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { api, type SuggestionKind, type VenueSuggestion } from "../../lib/api";
-import Combobox, { normalize, type ComboboxOption, type ComboboxProps } from "./combobox";
+import { normalize } from "../../lib/text";
+import Combobox, { type ComboboxOption, type ComboboxProps } from "./combobox";
 
 export type SharedOption = ComboboxOption & { city?: string; country?: string };
 

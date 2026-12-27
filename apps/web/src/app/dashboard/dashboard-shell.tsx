@@ -5,9 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import type { UserPreferences } from "@gigs/shared/api/contracts";
 import { api, type Account, type Gig, type GigValues } from "../../lib/api";
-import { downloadGigsWorkbook } from "../../lib/gigs-workbook";
+import { gigsWorkbook, WORKBOOK_NAME } from "../../lib/gigs-workbook";
 import { messages, type Messages } from "../../lib/messages";
 import { ApiError } from "../../lib/request";
+import { downloadWorkbook } from "../../lib/xlsx-writer";
 import AccountSidebar from "../ui/account-sidebar";
 import Alert from "../ui/alert";
 import Button from "../ui/button";
@@ -28,6 +29,8 @@ type Dashboard = {
   openCreate: () => void;
   openEdit: (gig: Gig) => void;
   removeGig: (gig: Gig) => Promise<void>;
+  /** Loads the gigs again, after a change made by a page. */
+  reload: () => Promise<void>;
 };
 
 const DashboardContext = createContext<Dashboard | null>(null);
@@ -103,12 +106,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
   function exportGigs() {
     try {
-      downloadGigsWorkbook(gigs);
+      downloadWorkbook(gigsWorkbook(gigs, t), WORKBOOK_NAME);
       setAccountStatus({ error: false, message: t.exported });
     } catch { setAccountStatus({ error: true, message: t.exportError }); }
   }
 
-  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, openAccount, openCreate, openEdit, removeGig }), [gigs, version, preferences, t, account, openAccount, openCreate, openEdit, removeGig]);
+  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, openAccount, openCreate, openEdit, removeGig, reload: load }), [gigs, version, preferences, t, account, openAccount, openCreate, openEdit, removeGig, load]);
 
   const errorBanner = error !== null && <Alert className="mb-5" retry={{ label: t.retry, onClick: () => void load() }}>{error || t.error}</Alert>;
 

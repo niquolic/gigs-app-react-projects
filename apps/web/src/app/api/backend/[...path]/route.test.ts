@@ -23,6 +23,7 @@ beforeEach(() => {
 it("refuses private routes without a session", async () => {
   expect((await call("GET", "user/account")).status).toBe(401);
   expect((await call("POST", "user/delete")).status).toBe(401);
+  expect((await call("POST", "gigs/import")).status).toBe(401);
   expect(upstream).not.toHaveBeenCalled();
 });
 
@@ -42,6 +43,7 @@ it("refuses unknown routes, wrong methods and other sites", async () => {
   session.token = "jwt";
   expect((await call("GET", "actuator/env")).status).toBe(404);
   expect((await call("GET", "user/delete")).status).toBe(404);
+  expect((await call("GET", "gigs/import")).status).toBe(404);
   expect((await call("POST", "user/delete", { origin: "https://evil.example" })).status).toBe(403);
   expect(upstream).not.toHaveBeenCalled();
 });

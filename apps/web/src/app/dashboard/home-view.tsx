@@ -6,6 +6,7 @@ import type { BandStat } from "@gigs/shared/types/gig";
 import { api, type VenueStat, type WebGigStats } from "../../lib/api";
 import { isUpcoming } from "../../lib/format";
 import Button from "../ui/button";
+import FirstGigs from "../ui/first-gigs";
 import GigPoster from "../ui/gig-poster";
 import Hero from "../ui/hero";
 import Icon from "../ui/line-icon";
@@ -42,11 +43,11 @@ export default function HomeView() {
 
   if (gigs.length === 0) return <>
     {emailReminder}
-    <section className="mx-auto max-w-lg py-10 text-center sm:py-20">
-      <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-indigo-500 to-pink-500 text-white shadow-xl shadow-indigo-950/60"><Icon name="ticket" className="size-10" /></span>
+    <section className="mx-auto max-w-3xl py-4 text-center sm:py-12">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-gradient-to-br from-indigo-500 to-pink-500 text-white shadow-xl shadow-indigo-950/60"><Icon name="ticket" className="size-8" /></span>
       <h1 className="mt-6 text-3xl font-black tracking-tight text-white">{t.welcome}</h1>
-      <p className="mb-7 mt-3 text-sm leading-7 text-slate-400">{t.welcomeText}</p>
-      <Button size="medium" onClick={openCreate}>＋ {t.first}</Button>
+      <p className="mx-auto mb-7 mt-3 max-w-lg text-sm leading-7 text-slate-400">{t.welcomeText}</p>
+      <FirstGigs />
     </section>
   </>;
 

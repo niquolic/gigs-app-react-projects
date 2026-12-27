@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type Ref } from "react";
+import { normalize } from "../../lib/text";
 
 export type ComboboxOption = { key: string; value: string; detail?: string };
 
@@ -12,8 +13,6 @@ export type ComboboxProps<T extends ComboboxOption = ComboboxOption> = Omit<Inpu
   onPick: (option: T) => void;
   maxOptions?: number;
 };
-
-export const normalize = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
 
 /** Free text field with suggestions. The parent must be positioned: the list takes its full width. */
 export default function Combobox<T extends ComboboxOption>({ value, options, onValueChange, onPick, maxOptions = 5, onKeyDown, onBlur, ...inputProps }: ComboboxProps<T>) {
