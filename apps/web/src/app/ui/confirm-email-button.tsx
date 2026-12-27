@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
-import { accountErrorMessage } from "../../lib/account-error";
+import { errorMessage } from "../../lib/error-message";
 import { linkToken } from "../../lib/link-token";
 import { messages } from "../../lib/messages";
 import { send } from "../../lib/request";
@@ -25,7 +25,7 @@ export default function ConfirmEmailButton({ language }: { language: AppLanguage
       await send("POST", "/email/confirm", { token: linkToken() });
       setState("done");
     } catch (cause) {
-      setError(accountErrorMessage(cause, t)); setState("idle");
+      setError(errorMessage(cause, t)); setState("idle");
     }
   }
 

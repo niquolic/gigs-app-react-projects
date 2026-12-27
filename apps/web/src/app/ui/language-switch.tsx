@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { AppLanguage } from "@gigs/shared/api/contracts";
+import { rememberLanguage } from "../../lib/language";
+import Button from "./button";
+
+const OTHER = {
+  fr: { language: "en", name: "English", label: "Read this page in English" },
+  en: { language: "fr", name: "Français", label: "Lire cette page en français" },
+} as const;
+
+/** Shows the page in the other language, and keeps that choice. What was typed in the page stays. */
+export default function LanguageSwitch({ language, className = "" }: { language: AppLanguage; className?: string }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const other = OTHER[language];
+
+  async function change() {
+    setSaving(true);
+    try {
+      await rememberLanguage(other.language);
+      const url = new URL(window.location.href);
+      // "?lang=" would win over the choice. The rest of the address stays: it can hold the token of an email.
+      if (url.searchParams.has("lang")) {
+        url.searchParams.delete("lang");
+        router.replace(url.pathname + url.search + url.hash, { scroll: false });
+      }
+      router.refresh();
+    } catch { /* No network: the page stays as it is. */ } finally { setSaving(false); }
+  }
+
+  return (
+    <Button variant="secondary" className={`px-3 py-2 ${className}`} lang={other.language} aria-label={other.label} disabled={saving} onClick={() => void change()}>
+      <span className="sm:hidden" aria-hidden="true">{other.language.toUpperCase()}</span><span className="hidden sm:inline" aria-hidden="true">{other.name}</span>
+    </Button>
+  );
+}

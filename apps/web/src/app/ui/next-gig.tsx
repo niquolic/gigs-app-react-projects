@@ -1,6 +1,6 @@
 import type { Gig } from "../../lib/api";
 import { countdownParts, formatGigDate, formatPlace } from "../../lib/format";
-import { useDashboard } from "../dashboard/dashboard-shell";
+import { useDashboard } from "../(member)/dashboard-shell";
 import Icon from "./line-icon";
 
 /** The next gig, drawn as a ticket whose stub counts the days. */

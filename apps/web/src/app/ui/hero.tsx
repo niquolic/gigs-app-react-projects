@@ -22,7 +22,7 @@ export default function Hero({ title, subtitle, children }: { title: string; sub
           ))}
         </g>
       </svg>
-      <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">{title}<span className="text-amber-200">.</span></h1>
+      <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">{title}</h1>
       <p className="mt-2 hidden max-w-md text-sm leading-6 text-slate-300 sm:block">{subtitle}</p>
       {children && <div className="mt-4 sm:mt-6">{children}</div>}
     </section>

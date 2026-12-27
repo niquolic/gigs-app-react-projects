@@ -5,7 +5,7 @@ import { messages } from "../../lib/messages";
 import FirstGigs from "./first-gigs";
 
 const openCreate = vi.hoisted(() => vi.fn());
-vi.mock("../dashboard/dashboard-shell", () => ({ useDashboard: () => ({ t: messages.fr, openCreate }) }));
+vi.mock("../(member)/dashboard-shell", () => ({ useDashboard: () => ({ t: messages.fr, openCreate }) }));
 
 it("offers to add a first gig or to import a list", async () => {
   render(<FirstGigs />);

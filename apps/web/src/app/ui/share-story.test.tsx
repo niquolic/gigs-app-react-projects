@@ -9,7 +9,7 @@ const t = messages.fr;
 const storyImage = vi.hoisted(() => vi.fn());
 const dashboard = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock("../../lib/story-image", () => ({ STORY_NAME: "story.png", storyImage }));
-vi.mock("../dashboard/dashboard-shell", () => ({ useDashboard: () => dashboard.current }));
+vi.mock("../(member)/dashboard-shell", () => ({ useDashboard: () => dashboard.current }));
 
 const account = (isPublic: boolean) => ({ login: "alice", loginShareable: true, email: null, pendingEmail: null, profile: { isPublic, showReviews: false, showUpcoming: false } });
 const venue = { venue: "Zénith", city: "Lille", count: 3 };

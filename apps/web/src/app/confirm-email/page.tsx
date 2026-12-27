@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { messages } from "../../lib/messages";
+import { requestLanguage, translatedMetadata } from "../../lib/request-language";
 import ConfirmEmailButton from "../ui/confirm-email-button";
-import LinkPage, { languageFrom, type LanguageSearchParams } from "../ui/link-page";
+import LinkPage from "../ui/link-page";
 
-export const metadata: Metadata = { title: "Confirmer mon adresse", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const generateMetadata = translatedMetadata((t) => ({ title: t.confirmEmailSubmit, robots: { index: false, follow: false }, referrer: "no-referrer" }));
 
-export default async function ConfirmEmail({ searchParams }: { searchParams: LanguageSearchParams }) {
-  const language = await languageFrom(searchParams);
+export default async function ConfirmEmail() {
+  const language = await requestLanguage();
   const t = messages[language];
   return <LinkPage language={language} title={t.confirmEmailTitle} text={t.confirmEmailText}><ConfirmEmailButton language={language} /></LinkPage>;
 }

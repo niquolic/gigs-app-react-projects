@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { messages } from "../../lib/messages";
+import { requestLanguage, translatedMetadata } from "../../lib/request-language";
 import ResetPasswordForm from "../ui/reset-password-form";
-import LinkPage, { languageFrom, type LanguageSearchParams } from "../ui/link-page";
+import LinkPage from "../ui/link-page";
 
-export const metadata: Metadata = { title: "Nouveau mot de passe", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const generateMetadata = translatedMetadata((t) => ({ title: t.resetTitle, robots: { index: false, follow: false }, referrer: "no-referrer" }));
 
-export default async function ResetPassword({ searchParams }: { searchParams: LanguageSearchParams }) {
-  const language = await languageFrom(searchParams);
+export default async function ResetPassword() {
+  const language = await requestLanguage();
   const t = messages[language];
   return <LinkPage language={language} title={t.resetTitle} text={t.resetText}><ResetPasswordForm language={language} /></LinkPage>;
 }

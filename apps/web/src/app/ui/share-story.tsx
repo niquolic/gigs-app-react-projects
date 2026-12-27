@@ -6,7 +6,7 @@ import { downloadBlob } from "../../lib/download";
 import { isUpcoming } from "../../lib/format";
 import { profilePath } from "../../lib/return-path";
 import { STORY_NAME, storyImage } from "../../lib/story-image";
-import { useDashboard } from "../dashboard/dashboard-shell";
+import { useDashboard } from "../(member)/dashboard-shell";
 import Alert from "./alert";
 import Button from "./button";
 import Dialog from "./dialog";

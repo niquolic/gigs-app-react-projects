@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== "object" || !("login" in body) || !("password" in body) ||
         typeof body.login !== "string" || typeof body.password !== "string" ||
         !body.login.trim() || !body.password) {
-      return NextResponse.json({ message: "Renseigne ton identifiant et ton mot de passe." }, { status: 400 });
+      return NextResponse.json({ message: "Login and password are required." }, { status: 400 });
     }
     const device = request.cookies.get(DEVICE_COOKIE)?.value;
     const upstream = await fetch(`${BACKEND_URL}/login`, {
@@ -23,15 +23,15 @@ export async function POST(request: NextRequest) {
     });
     const token = (await upstream.text()).trim();
     if (upstream.status === 429) return NextResponse.json({ code: "TOO_MANY_ATTEMPTS" }, { status: 429 });
-    if (!upstream.ok || !token) {
-      return NextResponse.json({ message: upstream.ok ? "La connexion a échoué." : "Identifiant ou mot de passe incorrect." }, { status: upstream.status || 401 });
-    }
+    // The backend does not say whether the login exists: every refusal is about the pair.
+    if (upstream.status >= 400 && upstream.status < 500) return NextResponse.json({ code: "INVALID_CREDENTIALS" }, { status: 401 });
+    if (!upstream.ok || !token) return NextResponse.json({ code: "SERVER_UNAVAILABLE" }, { status: 503 });
     const response = NextResponse.json({ authenticated: true });
     response.cookies.set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
     const newDevice = upstream.headers.get(DEVICE_HEADER);
     if (newDevice) response.cookies.set(DEVICE_COOKIE, newDevice, DEVICE_COOKIE_OPTIONS);
     return response;
   } catch {
-    return NextResponse.json({ message: "Le serveur est momentanément indisponible." }, { status: 503 });
+    return NextResponse.json({ code: "SERVER_UNAVAILABLE" }, { status: 503 });
   }
 }

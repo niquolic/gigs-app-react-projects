@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
-import { accountErrorMessage } from "../../lib/account-error";
+import { errorMessage } from "../../lib/error-message";
 import { messages } from "../../lib/messages";
 import { send } from "../../lib/request";
 import Alert from "./alert";
@@ -23,7 +23,7 @@ export default function ForgotPasswordForm({ language }: { language: AppLanguage
       await send("POST", "/password/forgot", { email: email.trim() });
       setState("sent");
     } catch (cause) {
-      setError(accountErrorMessage(cause, t)); setState("idle");
+      setError(errorMessage(cause, t)); setState("idle");
     }
   }
 

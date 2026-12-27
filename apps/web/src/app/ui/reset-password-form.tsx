@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
-import { accountErrorMessage } from "../../lib/account-error";
+import { errorMessage } from "../../lib/error-message";
 import { linkToken } from "../../lib/link-token";
 import { messages } from "../../lib/messages";
 import { send } from "../../lib/request";
@@ -29,7 +29,7 @@ export default function ResetPasswordForm({ language }: { language: AppLanguage 
       await send("POST", "/password/reset", { token: linkToken(), password });
       router.replace("/login?notice=reset");
     } catch (cause) {
-      setError(accountErrorMessage(cause, t)); setSaving(false);
+      setError(errorMessage(cause, t)); setSaving(false);
     }
   }
 

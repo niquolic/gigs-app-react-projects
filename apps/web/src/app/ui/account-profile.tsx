@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { accountErrorMessage } from "../../lib/account-error";
+import { errorMessage } from "../../lib/error-message";
 import { api, type Account, type ProfileSettings } from "../../lib/api";
 import { profilePath } from "../../lib/return-path";
 import type { Messages } from "../../lib/messages";
@@ -22,7 +22,7 @@ export default function AccountProfile({ account, onChange, labels }: AccountPro
   async function save(changes: Partial<ProfileSettings>) {
     setBusy(true); setError(""); setCopied(false);
     try { onChange(await api.updateProfile({ ...profile, ...changes })); }
-    catch (cause) { setError(accountErrorMessage(cause, labels)); }
+    catch (cause) { setError(errorMessage(cause, labels)); }
     finally { setBusy(false); }
   }
 

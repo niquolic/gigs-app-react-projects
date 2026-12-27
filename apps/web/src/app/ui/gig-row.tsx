@@ -1,6 +1,6 @@
 import type { Gig } from "../../lib/api";
 import { formatMoney } from "../../lib/format";
-import { useDashboard } from "../dashboard/dashboard-shell";
+import { useDashboard } from "../(member)/dashboard-shell";
 import Button from "./button";
 import GigSummary from "./gig-summary";
 

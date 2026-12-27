@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import type { AppLanguage } from "@gigs/shared/api/contracts";
 import type { Gig, GigValues } from "../../lib/api";
 import { bandSplitter } from "../../lib/band-names";
+import { errorMessage } from "../../lib/error-message";
 import { isUpcoming, isoDay } from "../../lib/format";
 import type { Messages } from "../../lib/messages";
 import { normalize } from "../../lib/text";
 import Alert from "./alert";
+import type { AttendedConcert } from "./attendance-button";
 import Button from "./button";
 import Dialog from "./dialog";
 import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS } from "./field";
@@ -19,6 +21,8 @@ type Draft = { bands: string[]; bandInput: string; venue: string; city: string; 
 
 type GigEditorProps = {
   gig: Gig | null;
+  /** Fills a new gig with the concert of someone else. */
+  copied?: AttendedConcert | null;
   gigs: Gig[];
   language: AppLanguage;
   currency: string;
@@ -50,15 +54,18 @@ function rank(options: SharedOption[]) {
   return [...seen.values()].sort((a, b) => b.count - a.count).map((entry) => entry.option);
 }
 
-export default function GigEditor({ gig, gigs, language, currency, onSave, onClose, labels }: GigEditorProps) {
+export default function GigEditor({ gig, copied, gigs, language, currency, onSave, onClose, labels }: GigEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bandInputRef = useRef<HTMLInputElement>(null);
-  const [initial] = useState<Draft>(() => ({
-    bands: gig?.bands ?? [], bandInput: "", venue: gig?.venue ?? "", city: gig?.city ?? "", country: gig?.country ?? "",
-    date: gig?.date.slice(0, 10) ?? "",
-    price: gig?.price == null ? "" : String(gig.price).replace(".", language === "fr" ? "," : "."),
-    rating: gig?.rating ?? null, review: gig?.review ?? "",
-  }));
+  const [initial] = useState<Draft>(() => {
+    const concert = gig ?? copied;
+    return {
+      bands: concert?.bands ?? [], bandInput: "", venue: concert?.venue ?? "", city: concert?.city ?? "", country: concert?.country ?? "",
+      date: concert?.date.slice(0, 10) ?? "",
+      price: gig?.price == null ? "" : String(gig.price).replace(".", language === "fr" ? "," : "."),
+      rating: gig?.rating ?? null, review: gig?.review ?? "",
+    };
+  });
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [saveError, setSaveError] = useState("");
@@ -139,7 +146,7 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
     try {
       await onSave({ bands, date: draft.date, city: draft.city.trim(), country: draft.country.trim(), venue: draft.venue.trim(), price, rating: upcoming ? null : draft.rating, review: upcoming ? null : draft.review.trim() || null });
     } catch (cause) {
-      setSaveError(cause instanceof Error && cause.message ? cause.message : labels.error);
+      setSaveError(errorMessage(cause, labels));
       setSaving(false);
     }
   }

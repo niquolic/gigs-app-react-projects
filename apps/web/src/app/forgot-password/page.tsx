@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { messages } from "../../lib/messages";
+import { requestLanguage, translatedMetadata } from "../../lib/request-language";
 import ForgotPasswordForm from "../ui/forgot-password-form";
-import LinkPage, { languageFrom, type LanguageSearchParams } from "../ui/link-page";
+import LinkPage from "../ui/link-page";
 
-export const metadata: Metadata = { title: "Mot de passe oublié", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const generateMetadata = translatedMetadata((t) => ({ title: t.forgotPageTitle, robots: { index: false, follow: false }, referrer: "no-referrer" }));
 
-export default async function ForgotPassword({ searchParams }: { searchParams: LanguageSearchParams }) {
-  const language = await languageFrom(searchParams);
+export default async function ForgotPassword() {
+  const language = await requestLanguage();
   const t = messages[language];
   return <LinkPage language={language} title={t.forgotTitle} text={t.forgotText}><ForgotPasswordForm language={language} /></LinkPage>;
 }

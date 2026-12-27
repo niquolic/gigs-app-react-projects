@@ -31,6 +31,15 @@ const ROUTES: Record<string, string[]> = {
   "user/delete": ["POST"],
   profiles: ["GET"],
   "profiles/gigs": ["GET"],
+  members: ["GET"],
+  follows: ["GET", "PUT", "DELETE"],
+  feed: ["GET"],
+  "feed/upcoming": ["GET"],
+  concerts: ["GET"],
+  artists: ["GET"],
+  "artists/concerts": ["GET"],
+  venues: ["GET"],
+  "venues/concerts": ["GET"],
   "email/confirm": ["POST"],
   "password/forgot": ["POST"],
   "password/reset": ["POST"],
@@ -51,7 +60,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   }
   const isPublic = PUBLIC_ROUTES.has(endpoint);
   const token = isPublic ? undefined : (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token && !isPublic) return NextResponse.json({ message: "Session expirée. Reconnecte-toi." }, { status: 401 });
+  if (!token && !isPublic) return NextResponse.json({ code: "SESSION_EXPIRED" }, { status: 401 });
   const upstreamUrl = new URL(`/${endpoint}`, BACKEND_URL);
   request.nextUrl.searchParams.forEach((value, key) => upstreamUrl.searchParams.append(key, value));
   try {
@@ -72,7 +81,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       headers: { "Content-Type": upstream.headers.get("content-type") ?? "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     });
   } catch {
-    return NextResponse.json({ message: "Le serveur est momentanément indisponible." }, { status: 503 });
+    return NextResponse.json({ code: "SERVER_UNAVAILABLE" }, { status: 503 });
   }
 }
 

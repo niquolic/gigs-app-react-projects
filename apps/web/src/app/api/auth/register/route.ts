@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isLanguage } from "@/lib/language";
 import { isCrossOrigin } from "@/lib/request-origin";
 import { BACKEND_URL } from "@/lib/backend";
 
@@ -11,11 +12,11 @@ export async function POST(request: NextRequest) {
     if (!data || typeof data !== "object" || !("login" in data) || !("password" in data) ||
         typeof data.login !== "string" || typeof data.password !== "string" ||
         !data.login.trim() || data.password.length < 8) {
-      return NextResponse.json({ message: "Vérifie ton identifiant et choisis un mot de passe d'au moins 8 caractères." }, { status: 400 });
+      return NextResponse.json({ message: "A login and a password of at least 8 characters are required." }, { status: 400 });
     }
-    const language = "language" in data && (data.language === "fr" || data.language === "en") ? data.language : "en";
+    const language = "language" in data && isLanguage(data.language) ? data.language : "en";
     const email = "email" in data && typeof data.email === "string" && data.email.trim() ? data.email.trim() : undefined;
-    if (!email) return NextResponse.json({ message: "Renseigne ton adresse email." }, { status: 400 });
+    if (!email) return NextResponse.json({ message: "An email address is required." }, { status: 400 });
     const currency = "currency" in data && typeof data.currency === "string" && /^[A-Z]{3}$/.test(data.currency) ? data.currency : "EUR";
     const upstream = await fetch(`${BACKEND_URL}/register`, {
       method: "POST",
@@ -33,10 +34,10 @@ export async function POST(request: NextRequest) {
         code = problem.code;
         detail = problem.detail ?? problem.message ?? message;
       } catch { /* Plain-text backend error. */ }
-      return NextResponse.json({ message: detail || "La création du compte a échoué.", code }, { status: upstream.status });
+      return NextResponse.json({ message: detail || "Registration failed.", code }, { status: upstream.status });
     }
     return NextResponse.json({ registered: true });
   } catch {
-    return NextResponse.json({ message: "Le serveur est momentanément indisponible." }, { status: 503 });
+    return NextResponse.json({ code: "SERVER_UNAVAILABLE" }, { status: 503 });
   }
 }

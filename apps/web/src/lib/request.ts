@@ -13,12 +13,12 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     headers: { ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
     cache: "no-store",
   });
-  if (response.status === 401) throw new ApiError(401, "Session expirée. Reconnecte-toi.");
+  if (response.status === 401) throw new ApiError(401, "Session expired.", "SESSION_EXPIRED");
   if (response.status === 204) return undefined as T;
   const contentType = response.headers.get("content-type") ?? "";
   const payload = contentType.includes("json") ? await response.json() : await response.text();
   if (!response.ok) {
-    const message = typeof payload === "string" ? payload : payload?.detail ?? payload?.message ?? "Une erreur est survenue.";
+    const message = typeof payload === "string" ? payload : payload?.detail ?? payload?.message ?? "Request failed.";
     throw new ApiError(response.status, message, payload?.code);
   }
   return payload as T;

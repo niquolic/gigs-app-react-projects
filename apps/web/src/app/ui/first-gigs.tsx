@@ -1,4 +1,4 @@
-import { useDashboard } from "../dashboard/dashboard-shell";
+import { useDashboard } from "../(member)/dashboard-shell";
 import ChoiceCard from "./choice-card";
 
 /** Shown wherever there is no gig yet: type the first one, or import a list. */

@@ -1,6 +1,6 @@
 import type { Gig } from "../../lib/api";
 import { formatGigDate, formatPlace } from "../../lib/format";
-import { useDashboard } from "../dashboard/dashboard-shell";
+import { useDashboard } from "../(member)/dashboard-shell";
 import Icon from "./line-icon";
 import Stars from "./stars";
 

@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 beforeEach(() => { router.push.mockReset(); });
 
 async function fillRegistration(confirmation: string, next?: string) {
-  render(<AuthForm mode="register" next={next} />);
+  render(<AuthForm mode="register" language="fr" next={next} />);
   await userEvent.type(screen.getByLabelText("Identifiant"), "alice");
   await userEvent.type(screen.getByLabelText("Adresse email"), "alice@example.test");
   await userEvent.type(screen.getByLabelText("Mot de passe"), "correct-horse");
@@ -41,7 +41,7 @@ it("says when the login is taken", async () => {
 
 it("explains that the login is blocked after too many attempts", async () => {
   stubBackend({ "POST /api/auth/login": { status: 429, body: { code: "TOO_MANY_ATTEMPTS" } } });
-  render(<AuthForm mode="login" />);
+  render(<AuthForm mode="login" language="fr" />);
   await userEvent.type(screen.getByLabelText("Identifiant"), "alice");
   await userEvent.type(screen.getByLabelText("Mot de passe"), "wrong-password");
   await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
@@ -51,7 +51,7 @@ it("explains that the login is blocked after too many attempts", async () => {
 
 it("opens the requested profile after the login, and keeps it through the registration", async () => {
   stubBackend({ "POST /api/auth/login": { body: {} }, "POST /api/auth/register": { body: {} } });
-  const { unmount } = render(<AuthForm mode="login" next="/u/bob" />);
+  const { unmount } = render(<AuthForm mode="login" language="fr" next="/u/bob" />);
   await userEvent.type(screen.getByLabelText("Identifiant"), "alice");
   await userEvent.type(screen.getByLabelText("Mot de passe"), "correct-horse");
   await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
@@ -59,4 +59,16 @@ it("opens the requested profile after the login, and keeps it through the regist
   unmount();
   await fillRegistration("correct-horse", "/u/bob");
   expect(router.push).toHaveBeenLastCalledWith("/login?notice=registered&next=%2Fu%2Fbob");
+});
+
+it("speaks the language of the page, which becomes the one of the account", async () => {
+  const calls = stubBackend({ "POST /api/auth/register": { status: 503, body: { code: "SERVER_UNAVAILABLE" } } });
+  render(<AuthForm mode="register" language="en" />);
+  await userEvent.type(screen.getByLabelText("Login"), "alice");
+  await userEvent.type(screen.getByLabelText("Email address"), "alice@example.test");
+  await userEvent.type(screen.getByLabelText("Password"), "correct-horse");
+  await userEvent.type(screen.getByLabelText("Confirm the password"), "correct-horse");
+  await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
+  expect(calls[0].body).toMatchObject({ language: "en" });
+  expect(screen.getByRole("alert").textContent).toContain("The server is unavailable");
 });

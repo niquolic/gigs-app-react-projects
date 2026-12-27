@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { accountErrorMessage } from "../../lib/account-error";
+import { errorMessage } from "../../lib/error-message";
 import { api, type Account } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
 import Alert from "./alert";
@@ -24,7 +24,7 @@ export default function AccountEmail({ account, onChange, labels }: AccountEmail
   async function run(action: () => Promise<void>) {
     setBusy(true); setError(""); setResent(false);
     try { await action(); }
-    catch (cause) { setError(accountErrorMessage(cause, labels)); }
+    catch (cause) { setError(errorMessage(cause, labels)); }
     finally { setBusy(false); }
   }
 

@@ -38,7 +38,7 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <section className="mb-5 flex flex-col items-start justify-between gap-4 sm:mb-6 sm:flex-row sm:items-end">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">{title}<span className="bg-gradient-to-r from-indigo-300 to-amber-200 bg-clip-text text-transparent">.</span></h1>
+        <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">{title}</h1>
         {subtitle && <p className="mt-1 hidden text-sm leading-6 text-slate-400 sm:block">{subtitle}</p>}
       </div>
       {action}

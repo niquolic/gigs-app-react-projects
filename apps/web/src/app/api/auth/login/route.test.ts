@@ -23,3 +23,10 @@ it("tells the backend that this browser is known", async () => {
   expect(new Headers(upstream.mock.calls[0][1]?.headers).get("X-Device-Token")).toBe("device");
   expect(response.cookies.get("gigs_device")).toBeUndefined();
 });
+
+it.each([[404, 401, "INVALID_CREDENTIALS"], [500, 503, "SERVER_UNAVAILABLE"]])("answers a code when the backend answers %i", async (received, status, code) => {
+  upstream.mockResolvedValue(Response.json({ detail: "…" }, { status: received }));
+  const response = await login();
+  expect(response.status).toBe(status);
+  expect(await response.json()).toEqual({ code });
+});

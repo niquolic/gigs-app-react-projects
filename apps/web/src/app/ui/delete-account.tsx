@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { accountErrorMessage } from "../../lib/account-error";
+import { errorMessage } from "../../lib/error-message";
 import { api } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
 import Alert from "./alert";
@@ -21,7 +21,7 @@ export default function DeleteAccount({ labels, onDeleted }: { labels: Messages;
     try {
       await api.deleteAccount(password);
     } catch (cause) {
-      setError(accountErrorMessage(cause, labels)); setDeleting(false);
+      setError(errorMessage(cause, labels)); setDeleting(false);
       return;
     }
     // The session is already closed on the server: this only clears the cookie.
