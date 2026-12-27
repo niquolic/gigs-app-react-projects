@@ -9,6 +9,7 @@ import type { Messages } from "../../lib/messages";
 import { normalize } from "../../lib/text";
 import Alert from "./alert";
 import Button from "./button";
+import Dialog from "./dialog";
 import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS } from "./field";
 import StarInput from "./star-input";
 import SharedCombobox, { nameOption, venueOption, type SharedOption } from "./shared-combobox";
@@ -64,12 +65,9 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || dialog.open) return;
-    dialog.showModal();
     // On touch screens, focusing a field would open the keyboard over the form.
     if (window.matchMedia("(pointer: fine)").matches) bandInputRef.current?.focus();
-    else dialog.focus();
+    else dialogRef.current?.focus();
   }, []);
 
   const suggestions = useMemo(() => ({
@@ -156,21 +154,8 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
   const inputClass = (field: FieldName) => `${INPUT} ${errors[field] ? BOX_ERROR : BOX_OK}`;
 
   return (
-    <dialog
-      ref={dialogRef}
-      tabIndex={-1}
-      aria-labelledby="gig-editor-title"
-      onCancel={(event) => { event.preventDefault(); requestClose(); }}
-      onClose={onClose}
-      onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-none w-full max-w-none translate-y-0 overflow-visible rounded-t-3xl border border-white/15 bg-[#111a2b] p-0 text-slate-100 opacity-100 shadow-2xl shadow-black/50 outline-none transition duration-200 backdrop:bg-slate-950/75 backdrop:backdrop-blur-sm starting:open:translate-y-6 starting:open:opacity-0 motion-reduce:transition-none sm:inset-0 sm:m-auto sm:h-fit sm:max-w-xl sm:rounded-3xl"
-    >
-      <form noValidate onSubmit={submit} className="flex max-h-[92dvh] flex-col sm:max-h-[90dvh]">
-        <header className="flex items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-7 sm:pt-7">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.15em] text-indigo-300">{labels.greeting}</p><h2 className="mt-1 text-xl font-bold tracking-tight text-white" id="gig-editor-title">{gig ? labels.editGig : labels.add}</h2></div>
-          <Button variant="icon" className="size-10 rounded-xl hover:bg-white/10 hover:text-white" onClick={requestClose} aria-label={labels.close}>×</Button>
-        </header>
-
+    <Dialog dialogRef={dialogRef} title={gig ? labels.editGig : labels.add} eyebrow={labels.greeting} closeLabel={labels.close} onRequestClose={requestClose} onClose={onClose}>
+      <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-1 sm:px-7">
           <Field id="gig-bands" label={labels.artists} error={errors.bands} hint={labels.artistsHint}>
             <div className={`${BOX} flex min-h-12 cursor-text flex-wrap items-center gap-1.5 px-2 py-1.5 focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-400/15 ${errors.bands ? BOX_ERROR : BOX_OK}`} onClick={(event) => { if (event.target === event.currentTarget) bandInputRef.current?.focus(); }}>
@@ -220,6 +205,6 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
           </div>
         </footer>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

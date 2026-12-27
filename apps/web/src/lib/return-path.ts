@@ -1,3 +1,6 @@
+/** Address of a profile on this site. */
+export const profilePath = (login: string) => `/u/${login}`;
+
 const PROFILE_PATH = /^\/u\/[A-Za-z0-9][A-Za-z0-9._-]{1,28}[A-Za-z0-9]$/;
 
 /**

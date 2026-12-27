@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { accountErrorMessage } from "../../lib/account-error";
 import { api, type Account, type ProfileSettings } from "../../lib/api";
+import { profilePath } from "../../lib/return-path";
 import type { Messages } from "../../lib/messages";
 import Alert from "./alert";
 import Button, { ButtonLink } from "./button";
@@ -16,7 +17,7 @@ export default function AccountProfile({ account, onChange, labels }: AccountPro
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const { profile } = account;
-  const path = `/u/${account.login}`;
+  const path = profilePath(account.login);
 
   async function save(changes: Partial<ProfileSettings>) {
     setBusy(true); setError(""); setCopied(false);

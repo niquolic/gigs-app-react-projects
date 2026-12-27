@@ -13,6 +13,7 @@ import Icon from "../ui/line-icon";
 import NextGig from "../ui/next-gig";
 import Notice from "../ui/notice";
 import { StatTile } from "../ui/panel";
+import ShareStory from "../ui/share-story";
 import { useDashboard } from "./dashboard-shell";
 
 const LATEST_GIGS = 3;
@@ -55,7 +56,10 @@ export default function HomeView() {
     <>
       {emailReminder}
       <Hero title={t.greeting} subtitle={t.subtitle}>
-        <Button size="medium" className="w-full sm:w-auto" onClick={openCreate}>＋ {t.add}</Button>
+        <div className="flex gap-3">
+          <Button size="medium" className="flex-1 sm:flex-none" onClick={openCreate}>＋ {t.add}</Button>
+          <ShareStory />
+        </div>
       </Hero>
       <div className="grid gap-4 sm:gap-5">
         {next && <NextGig gig={next} />}

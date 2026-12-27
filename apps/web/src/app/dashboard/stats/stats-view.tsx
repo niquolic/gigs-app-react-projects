@@ -8,6 +8,7 @@ import ColumnChart from "../../ui/column-chart";
 import FirstGigs from "../../ui/first-gigs";
 import Panel, { PageTitle, StatTile } from "../../ui/panel";
 import Ranking, { toRanking } from "../../ui/ranking";
+import ShareStory from "../../ui/share-story";
 import { yearColumns } from "../../../lib/year-columns";
 import { useDashboard } from "../dashboard-shell";
 
@@ -41,7 +42,7 @@ export default function StatsView() {
 
   return (
     <>
-      <PageTitle title={t.statsTitle} subtitle={t.statsSubtitle} />
+      <PageTitle title={t.statsTitle} subtitle={t.statsSubtitle} action={<ShareStory className="w-full sm:w-auto" />} />
       {failed && <Alert className="mb-5" retry={{ label: t.retry, onClick: () => void load() }}>{t.error}</Alert>}
       {stats && <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5 [&>:nth-child(3)]:col-span-2 lg:[&>:nth-child(3)]:col-span-1">
         <StatTile label={t.total} value={stats.totalNumberOfGigs} />

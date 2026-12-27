@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from "fflate";
+import { downloadBlob } from "./download";
 
 export type Cell = { column: number; value: string | number; style?: number };
 export type Row = Cell[];
@@ -86,11 +87,5 @@ export function buildWorkbook(sheets: Sheet[]) {
 
 export function downloadWorkbook(sheets: Sheet[], fileName: string) {
   const blob = new Blob([buildWorkbook(sheets)], { type: `${CONTENT_TYPE}.sheet` });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  // Some browsers read the blob after click() returns.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadBlob(blob, fileName);
 }
