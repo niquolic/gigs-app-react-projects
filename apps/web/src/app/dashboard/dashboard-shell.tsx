@@ -4,9 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import type { UserPreferences } from "@gigs/shared/api/contracts";
-import { api, type Gig, type GigValues } from "../../lib/api";
+import { api, type Account, type Gig, type GigValues } from "../../lib/api";
 import { downloadGigsWorkbook } from "../../lib/gigs-workbook";
 import { messages, type Messages } from "../../lib/messages";
+import { ApiError } from "../../lib/request";
 import AccountSidebar from "../ui/account-sidebar";
 import Alert from "../ui/alert";
 import Button from "../ui/button";
@@ -21,6 +22,9 @@ type Dashboard = {
   version: number;
   preferences: UserPreferences;
   t: Messages;
+  /** Null when it could not be loaded: the gigs still work. */
+  account: Account | null;
+  openAccount: () => void;
   openCreate: () => void;
   openEdit: (gig: Gig) => void;
   removeGig: (gig: Gig) => Promise<void>;
@@ -40,6 +44,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const [gigs, setGigs] = useState<Gig[]>([]);
   const [version, setVersion] = useState(0);
   const [preferences, setPreferences] = useState<UserPreferences>({ language: "fr", currency: "EUR" });
+  const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -53,20 +58,21 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [gigList, prefs] = await Promise.all([api.getGigs(), api.getPreferences()]);
+      const [gigList, prefs, currentAccount] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null)]);
       setGigs(gigList.sort((a, b) => b.date.localeCompare(a.date)));
       setPreferences(prefs);
+      setAccount(currentAccount);
       setVersion((current) => current + 1);
       setReady(true);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "";
-      if (message.toLowerCase().includes("session")) router.replace("/login");
-      else setError(message);
+      if (cause instanceof ApiError && cause.status === 401) router.replace("/login");
+      else setError(cause instanceof Error ? cause.message : "");
     }
   }, [router]);
 
   useEffect(() => { void load(); }, [load]);
 
+  const openAccount = useCallback(() => { setAccountStatus(null); setAccountOpen(true); }, []);
   const openCreate = useCallback(() => { setEditing(null); setEditorOpen(true); }, []);
   const openEdit = useCallback((gig: Gig) => { setEditing(gig); setEditorOpen(true); }, []);
   const removeGig = useCallback(async (gig: Gig) => {
@@ -102,7 +108,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     } catch { setAccountStatus({ error: true, message: t.exportError }); }
   }
 
-  const dashboard = useMemo(() => ({ gigs, version, preferences, t, openCreate, openEdit, removeGig }), [gigs, version, preferences, t, openCreate, openEdit, removeGig]);
+  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, openAccount, openCreate, openEdit, removeGig }), [gigs, version, preferences, t, account, openAccount, openCreate, openEdit, removeGig]);
 
   const errorBanner = error !== null && <Alert className="mb-5" retry={{ label: t.retry, onClick: () => void load() }}>{error || t.error}</Alert>;
 
@@ -130,14 +136,14 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <Button variant="secondary" size="small" aria-haspopup="dialog" aria-expanded={accountOpen} aria-controls="account-sidebar" onClick={() => { setAccountStatus(null); setAccountOpen(true); }}>{t.account}</Button>
+          <Button variant="secondary" size="small" aria-haspopup="dialog" aria-expanded={accountOpen} aria-controls="account-sidebar" onClick={openAccount}>{t.account}</Button>
         </header>
         <main className="mx-auto w-[calc(100%-30px)] max-w-[1240px] pb-28 pt-6 sm:w-[calc(100%-48px)] sm:py-12">
           {errorBanner}
           {children}
         </main>
       </div>
-      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={exportGigs} canExport={gigs.length > 0} saving={saving} status={accountStatus} labels={t} />
+      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={exportGigs} canExport={gigs.length > 0} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
       {editorOpen && <GigEditor gig={editing} gigs={gigs} language={preferences.language} currency={preferences.currency} onSave={saveGig} onClose={() => setEditorOpen(false)} labels={t} />}
     </DashboardContext>
   );

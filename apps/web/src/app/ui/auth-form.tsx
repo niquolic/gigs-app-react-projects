@@ -1,20 +1,24 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { accountErrorMessage } from "../../lib/account-error";
+import { messages } from "../../lib/messages";
+import { ApiError } from "../../lib/request";
 import Alert from "./alert";
 import Button from "./button";
+import LabelledInput, { ACCOUNT_BOX, ACCOUNT_LABEL, MIN_PASSWORD_LENGTH } from "./labelled-input";
 import { CurrencyOptions, LanguageOptions } from "./preference-options";
 import Select from "./select";
 
 type Props = { mode: "login" | "register" };
 
-const fieldClass = "mt-2 block w-full rounded-xl border border-white/10 bg-[#080f1d] px-4 py-3 text-sm font-semibold text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/10";
-const labelClass = "mb-5 block text-sm font-semibold text-slate-300";
-
 export default function AuthForm({ mode }: Props) {
   const router = useRouter();
+  const registering = mode === "register";
   const [login, setLogin] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [language, setLanguage] = useState<"fr" | "en">("fr");
@@ -25,8 +29,8 @@ export default function AuthForm({ mode }: Props) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (mode === "register" && password !== confirm) {
-      setError("Les mots de passe ne correspondent pas.");
+    if (registering && password !== confirm) {
+      setError(messages.fr.passwordMismatch);
       return;
     }
     setLoading(true);
@@ -34,42 +38,41 @@ export default function AuthForm({ mode }: Props) {
       const response = await fetch(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ login, password, ...(mode === "register" ? { language, currency } : {}) }),
+        body: JSON.stringify({ login, password, ...(registering ? { email, language, currency } : {}) }),
       });
       const data = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(data?.message || "Une erreur est survenue. Réessaie.");
-      router.push(mode === "login" ? "/dashboard" : "/login");
+      if (!response.ok) {
+        setError(data?.code ? accountErrorMessage(new ApiError(response.status, "", data.code), messages.fr) : data?.message || messages.fr.genericError);
+        return;
+      }
+      router.push(mode === "login" ? "/dashboard" : "/login?notice=registered");
       router.refresh();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Une erreur est survenue. Réessaie.");
+    } catch {
+      setError(messages.fr.genericError);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-1">
-      <label className={labelClass}>Identifiant
-        <input className={fieldClass} required autoComplete="username" value={login} onChange={(event) => setLogin(event.target.value)} placeholder="Ton identifiant" />
-      </label>
-      <label className={labelClass}>Mot de passe
-        <input className={fieldClass} required minLength={mode === "register" ? 8 : undefined} type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Ton mot de passe" />
-      </label>
-      {mode === "register" && <>
-        <label className={labelClass}>Confirmer le mot de passe
-          <input className={fieldClass} required minLength={8} type="password" autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
-        </label>
+    <form onSubmit={submit} className="space-y-5">
+      <LabelledInput label="Identifiant" required maxLength={100} autoComplete="username" value={login} onValueChange={setLogin} placeholder="Ton identifiant" />
+      {registering && <LabelledInput label="Adresse email" type="email" required maxLength={254} autoComplete="email" value={email} onValueChange={setEmail} placeholder="toi@exemple.fr" />}
+      <LabelledInput label="Mot de passe" type="password" required minLength={registering ? MIN_PASSWORD_LENGTH : undefined} autoComplete={registering ? "new-password" : "current-password"} value={password} onValueChange={setPassword} placeholder="Ton mot de passe" />
+      {!registering && <p className="text-right text-sm"><Link className="font-semibold text-indigo-300 hover:text-indigo-200" href="/forgot-password">Mot de passe oublié ?</Link></p>}
+      {registering && <>
+        <LabelledInput label="Confirmer le mot de passe" type="password" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" value={confirm} onValueChange={setConfirm} />
         <div className="grid grid-cols-2 gap-3">
-          <label className={labelClass}>Langue
-            <Select className={fieldClass} value={language} onChange={(event) => setLanguage(event.target.value as "fr" | "en")}><LanguageOptions /></Select>
+          <label className={ACCOUNT_LABEL}>Langue
+            <Select className={ACCOUNT_BOX} value={language} onChange={(event) => setLanguage(event.target.value as "fr" | "en")}><LanguageOptions /></Select>
           </label>
-          <label className={labelClass}>Devise
-            <Select className={fieldClass} value={currency} onChange={(event) => setCurrency(event.target.value)}><CurrencyOptions language="fr" /></Select>
+          <label className={ACCOUNT_LABEL}>Devise
+            <Select className={ACCOUNT_BOX} value={currency} onChange={(event) => setCurrency(event.target.value)}><CurrencyOptions language="fr" /></Select>
           </label>
         </div>
       </>}
-      {error && <Alert className="mb-4">{error}</Alert>}
-      <Button className="mt-2 w-full" size="large" type="submit" disabled={loading}>{loading ? (mode === "login" ? "Connexion…" : "Création…") : (mode === "login" ? "Se connecter" : "Créer mon compte")}</Button>
+      {error && <Alert>{error}</Alert>}
+      <Button className="w-full" size="large" type="submit" disabled={loading}>{loading ? (mode === "login" ? "Connexion…" : "Création…") : (mode === "login" ? "Se connecter" : "Créer mon compte")}</Button>
     </form>
   );
 }

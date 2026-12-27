@@ -34,8 +34,9 @@ Start the web application with `npm run dev:web`, which uses the API above, or w
 
 ```sh
 npm run typecheck:web
+npm run test:web
 npm run typecheck:mobile
 npm run build:web
 ```
 
-The pull-request workflow runs both TypeScript checks and the production web build. Personal pages and authenticated API responses are not indexed or cached. The browser never receives the JWT: Next.js stores it in an HttpOnly, SameSite cookie and forwards it server-side as a Bearer token.
+The pull-request workflow runs both TypeScript checks, the web tests and the production web build. The web tests (Vitest and Testing Library) sit next to the files they check, as `*.test.ts` or `*.test.tsx`. Personal pages and authenticated API responses are not indexed or cached. The browser never receives the JWT: Next.js stores it in an HttpOnly, SameSite cookie and forwards it server-side as a Bearer token.

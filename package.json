@@ -16,6 +16,7 @@
     "build:web": "npm run build --workspace @gigs/web",
     "typecheck:web": "npm run typecheck --workspace @gigs/web",
     "typecheck:mobile": "npm run typecheck --workspace @gigs/mobile",
+    "test:web": "npm run test --workspace @gigs/web",
     "typecheck": "npm run typecheck:web && npm run typecheck:mobile",
     "export:mobile": "npm run export:android --workspace @gigs/mobile",
     "dev:mobile": "npm run start --workspace @gigs/mobile",

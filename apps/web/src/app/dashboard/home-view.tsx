@@ -10,13 +10,14 @@ import GigPoster from "../ui/gig-poster";
 import Hero from "../ui/hero";
 import Icon from "../ui/line-icon";
 import NextGig from "../ui/next-gig";
+import Notice from "../ui/notice";
 import { StatTile } from "../ui/panel";
 import { useDashboard } from "./dashboard-shell";
 
 const LATEST_GIGS = 3;
 
 export default function HomeView() {
-  const { gigs, version, t, openCreate } = useDashboard();
+  const { gigs, version, t, account, openAccount, openCreate } = useDashboard();
   const [stats, setStats] = useState<WebGigStats | null>(null);
   const [topBand, setTopBand] = useState<BandStat>();
   const [topVenue, setTopVenue] = useState<VenueStat>();
@@ -35,17 +36,23 @@ export default function HomeView() {
     return () => { cancelled = true; };
   }, [version]);
 
-  if (gigs.length === 0) return (
+  const emailReminder = account && !account.email && (
+    <Notice className="mb-5" action={<Button variant="secondary" size="small" className="shrink-0" onClick={openAccount}>{t.manageEmail}</Button>}>{t.emailReminder}</Notice>
+  );
+
+  if (gigs.length === 0) return <>
+    {emailReminder}
     <section className="mx-auto max-w-lg py-10 text-center sm:py-20">
       <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-indigo-500 to-pink-500 text-white shadow-xl shadow-indigo-950/60"><Icon name="ticket" className="size-10" /></span>
       <h1 className="mt-6 text-3xl font-black tracking-tight text-white">{t.welcome}</h1>
       <p className="mb-7 mt-3 text-sm leading-7 text-slate-400">{t.welcomeText}</p>
       <Button size="medium" onClick={openCreate}>＋ {t.first}</Button>
     </section>
-  );
+  </>;
 
   return (
     <>
+      {emailReminder}
       <Hero title={t.greeting} subtitle={t.subtitle}>
         <Button size="medium" className="w-full sm:w-auto" onClick={openCreate}>＋ {t.add}</Button>
       </Hero>

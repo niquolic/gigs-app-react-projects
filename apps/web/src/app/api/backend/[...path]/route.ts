@@ -16,8 +16,21 @@ const ROUTES: Record<string, string[]> = {
   getYearStatsOfUser: ["GET"],
   getGigsPerYearOfUser: ["GET"],
   getRatingStatsOfUser: ["GET"],
+  "suggestions/artists": ["GET"],
+  "suggestions/venues": ["GET"],
+  "suggestions/cities": ["GET"],
+  "suggestions/countries": ["GET"],
   "user/preferences": ["GET", "PUT"],
+  "user/account": ["GET"],
+  "user/email": ["PUT"],
+  "user/email/resend": ["POST"],
+  "user/delete": ["POST"],
+  "email/confirm": ["POST"],
+  "password/forgot": ["POST"],
+  "password/reset": ["POST"],
 };
+/** Used by people who are logged out: the session, if any, is not forwarded. */
+const PUBLIC_ROUTES = new Set(["email/confirm", "password/forgot", "password/reset"]);
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
@@ -30,15 +43,16 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       return NextResponse.json({ message: "Cross-origin request rejected." }, { status: 403 });
     }
   }
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return NextResponse.json({ message: "Session expirée. Reconnecte-toi." }, { status: 401 });
+  const isPublic = PUBLIC_ROUTES.has(endpoint);
+  const token = isPublic ? undefined : (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token && !isPublic) return NextResponse.json({ message: "Session expirée. Reconnecte-toi." }, { status: 401 });
   const upstreamUrl = new URL(`/${endpoint}`, BACKEND_URL);
   request.nextUrl.searchParams.forEach((value, key) => upstreamUrl.searchParams.append(key, value));
   try {
     const upstream = await fetch(upstreamUrl, {
       method: request.method,
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(request.headers.get("content-type") ? { "Content-Type": request.headers.get("content-type")! } : {}),
         Accept: "application/json",
       },

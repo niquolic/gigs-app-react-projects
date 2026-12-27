@@ -9,7 +9,8 @@ import Alert from "./alert";
 import Button from "./button";
 import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS } from "./field";
 import StarInput from "./star-input";
-import Combobox, { normalize, type ComboboxOption } from "./combobox";
+import { normalize } from "./combobox";
+import SharedCombobox, { nameOption, venueOption, type SharedOption } from "./shared-combobox";
 
 type FieldName = "bands" | "venue" | "city" | "country" | "date" | "price";
 type Draft = { bands: string[]; bandInput: string; venue: string; city: string; country: string; date: string; price: string; rating: number | null; review: string };
@@ -36,8 +37,8 @@ function parsePrice(value: string) {
 }
 
 /** Distinct suggestions taken from the user's own gigs, most frequent first. */
-function rank(options: ComboboxOption[]) {
-  const seen = new Map<string, { option: ComboboxOption; count: number }>();
+function rank(options: SharedOption[]) {
+  const seen = new Map<string, { option: SharedOption; count: number }>();
   for (const option of options) {
     if (!option.value) continue;
     const entry = seen.get(option.key);
@@ -71,10 +72,10 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
   }, []);
 
   const suggestions = useMemo(() => ({
-    bands: rank(gigs.flatMap((item) => item.bands.map((band) => ({ key: normalize(band), value: band })))),
-    venues: rank(gigs.map((item) => ({ key: JSON.stringify([item.venue, item.city, item.country].map((part) => normalize(part ?? ""))), value: item.venue, detail: [item.city, item.country].filter(Boolean).join(", ") }))),
-    cities: rank(gigs.map((item) => ({ key: normalize(item.city ?? ""), value: item.city }))),
-    countries: rank(gigs.map((item) => ({ key: normalize(item.country ?? ""), value: item.country }))),
+    bands: rank(gigs.flatMap((item) => item.bands.map(nameOption))),
+    venues: rank(gigs.map((item) => venueOption({ name: item.venue ?? "", city: item.city ?? "", country: item.country ?? "" }))),
+    cities: rank(gigs.map((item) => nameOption(item.city ?? ""))),
+    countries: rank(gigs.map((item) => nameOption(item.country ?? ""))),
   }), [gigs]);
 
   const currencySymbol = useMemo(() => new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-GB", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((part) => part.type === "currency")?.value ?? currency, [language, currency]);
@@ -172,23 +173,20 @@ export default function GigEditor({ gig, gigs, language, currency, onSave, onClo
           <Field id="gig-bands" label={labels.artists} error={errors.bands} hint={labels.artistsHint}>
             <div className={`${BOX} flex min-h-12 cursor-text flex-wrap items-center gap-1.5 px-2 py-1.5 focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-400/15 ${errors.bands ? BOX_ERROR : BOX_OK}`} onClick={(event) => { if (event.target === event.currentTarget) bandInputRef.current?.focus(); }}>
               {draft.bands.map((band) => <span className="inline-flex max-w-full items-center rounded-lg bg-indigo-400/20 pl-2.5 text-sm font-medium text-indigo-100" key={band}><span className="truncate">{band}</span><button className="grid size-8 shrink-0 place-items-center rounded-lg text-base text-indigo-200 transition hover:text-white" type="button" aria-label={`${labels.removeArtist} ${band}`} onClick={() => { update({ bands: draft.bands.filter((item) => item !== band) }); bandInputRef.current?.focus(); }}>×</button></span>)}
-              <Combobox {...fieldProps("bands", true)} ref={bandInputRef} className="h-8 min-w-32 flex-1 bg-transparent px-2 text-white outline-none placeholder:text-slate-500" enterKeyHint="enter" placeholder={draft.bands.length ? "" : labels.artistsPlaceholder} value={draft.bandInput} options={suggestions.bands.filter((option) => !draft.bands.some((band) => normalize(band) === option.key))} onValueChange={handleBandInput} onPick={(option) => update({ bands: [...draft.bands, option.value], bandInput: "" })} onKeyDown={handleBandKeyDown} />
+              <SharedCombobox {...fieldProps("bands", true)} ref={bandInputRef} className="h-8 min-w-32 flex-1 bg-transparent px-2 text-white outline-none placeholder:text-slate-500" enterKeyHint="enter" placeholder={draft.bands.length ? "" : labels.artistsPlaceholder} value={draft.bandInput} kind="artists" own={suggestions.bands} excluded={draft.bands.map(normalize)} onValueChange={handleBandInput} onPick={(option) => update({ bands: [...draft.bands, option.value], bandInput: "" })} onKeyDown={handleBandKeyDown} />
             </div>
           </Field>
 
           <Field id="gig-venue" label={labels.venue} error={errors.venue}>
-            <Combobox {...fieldProps("venue")} className={inputClass("venue")} placeholder={labels.venuePlaceholder} value={draft.venue} options={suggestions.venues} onValueChange={(venue) => update({ venue })} onPick={(option) => {
-              const known = gigs.find((item) => JSON.stringify([item.venue, item.city, item.country].map((part) => normalize(part ?? ""))) === option.key);
-              update({ venue: option.value, ...(known ? { city: known.city ?? "", country: known.country ?? "" } : {}) });
-            }} />
+            <SharedCombobox {...fieldProps("venue")} className={inputClass("venue")} placeholder={labels.venuePlaceholder} value={draft.venue} kind="venues" own={suggestions.venues} onValueChange={(venue) => update({ venue })} onPick={(option) => update({ venue: option.value, city: option.city ?? "", country: option.country ?? "" })} />
           </Field>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <Field id="gig-city" label={labels.city} error={errors.city}>
-              <Combobox {...fieldProps("city")} className={inputClass("city")} maxOptions={3} placeholder={labels.cityPlaceholder} value={draft.city} options={suggestions.cities} onValueChange={(city) => update({ city })} onPick={(option) => update({ city: option.value })} />
+              <SharedCombobox {...fieldProps("city")} className={inputClass("city")} maxOptions={3} placeholder={labels.cityPlaceholder} value={draft.city} kind="cities" own={suggestions.cities} onValueChange={(city) => update({ city })} onPick={(option) => update({ city: option.value })} />
             </Field>
             <Field id="gig-country" label={labels.country} error={errors.country}>
-              <Combobox {...fieldProps("country")} className={inputClass("country")} maxOptions={3} placeholder={labels.countryPlaceholder} value={draft.country} options={suggestions.countries} onValueChange={(country) => update({ country })} onPick={(option) => update({ country: option.value })} />
+              <SharedCombobox {...fieldProps("country")} className={inputClass("country")} maxOptions={3} placeholder={labels.countryPlaceholder} value={draft.country} kind="countries" own={suggestions.countries} onValueChange={(country) => update({ country })} onPick={(option) => update({ country: option.value })} />
             </Field>
           </div>
 

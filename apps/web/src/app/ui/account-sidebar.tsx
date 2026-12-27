@@ -2,8 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import type { AppLanguage, UserPreferences } from "@gigs/shared/api/contracts";
+import type { Account } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
+import AccountEmail from "./account-email";
 import Button from "./button";
+import DeleteAccount from "./delete-account";
 import { CurrencyOptions, LanguageOptions } from "./preference-options";
 import Select from "./select";
 
@@ -16,12 +19,14 @@ type AccountSidebarProps = {
   canExport: boolean;
   saving: boolean;
   status: { error: boolean; message: string } | null;
+  account: Account | null;
+  onAccountChange: (account: Account) => void;
   labels: Messages;
 };
 
 const SELECT = "mt-2 block w-full rounded-xl border border-white/10 bg-[#0d1423] py-3 pl-4 text-sm font-semibold text-white outline-none transition focus-visible:border-indigo-400";
 
-export default function AccountSidebar({ open, onClose, preferences, onChange, onExport, canExport, saving, status, labels }: AccountSidebarProps) {
+export default function AccountSidebar({ open, onClose, preferences, onChange, onExport, canExport, saving, status, account, onAccountChange, labels }: AccountSidebarProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -46,6 +51,7 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
           <Button variant="icon" className="size-9 rounded-lg hover:bg-white/10" onClick={onClose} aria-label={labels.close}>×</Button>
         </div>
         <div className="space-y-5">
+          {account && <AccountEmail account={account} onChange={onAccountChange} labels={labels} />}
           <label className="block text-sm font-semibold text-slate-300">{labels.language}
             <Select className={SELECT} disabled={saving} value={preferences.language} onChange={(event) => onChange({ ...preferences, language: event.target.value as AppLanguage })}>
               <LanguageOptions />
@@ -65,6 +71,7 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
         <form className="mt-auto pt-6" action="/api/auth/logout" method="post">
           <Button variant="danger" size="large" className="w-full" type="submit">{labels.logout}</Button>
         </form>
+        {account && <DeleteAccount labels={labels} onDeleted={() => window.location.assign("/login?notice=deleted")} />}
       </div>
     </dialog>
   );

@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
       signal: AbortSignal.timeout(15_000),
     });
     const token = (await upstream.text()).trim();
+    if (upstream.status === 429) return NextResponse.json({ code: "TOO_MANY_ATTEMPTS" }, { status: 429 });
     if (!upstream.ok || !token) {
       return NextResponse.json({ message: upstream.ok ? "La connexion a échoué." : "Identifiant ou mot de passe incorrect." }, { status: upstream.status || 401 });
     }

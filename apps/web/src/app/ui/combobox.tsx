@@ -4,19 +4,19 @@ import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type Ref
 
 export type ComboboxOption = { key: string; value: string; detail?: string };
 
-type ComboboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "list"> & {
+export type ComboboxProps<T extends ComboboxOption = ComboboxOption> = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "list"> & {
   ref?: Ref<HTMLInputElement>;
   value: string;
-  options: ComboboxOption[];
+  options: T[];
   onValueChange: (value: string) => void;
-  onPick: (option: ComboboxOption) => void;
+  onPick: (option: T) => void;
   maxOptions?: number;
 };
 
 export const normalize = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
 
 /** Free text field with suggestions. The parent must be positioned: the list takes its full width. */
-export default function Combobox({ value, options, onValueChange, onPick, maxOptions = 5, onKeyDown, onBlur, ...inputProps }: ComboboxProps) {
+export default function Combobox<T extends ComboboxOption>({ value, options, onValueChange, onPick, maxOptions = 5, onKeyDown, onBlur, ...inputProps }: ComboboxProps<T>) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -29,7 +29,7 @@ export default function Combobox({ value, options, onValueChange, onPick, maxOpt
   const activeOption = matches[active];
 
   const close = () => { setOpen(false); setActive(-1); };
-  const pick = (option: ComboboxOption) => { onPick(option); close(); };
+  const pick = (option: T) => { onPick(option); close(); };
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;

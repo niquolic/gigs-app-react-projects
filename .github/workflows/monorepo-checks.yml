@@ -25,6 +25,8 @@ jobs:
         run: npm ls nativewind react-native-css tailwindcss @tailwindcss/postcss lightningcss --all
       - name: Typecheck web
         run: npm run typecheck:web
+      - name: Test web
+        run: npm run test:web
       - name: Typecheck mobile
         run: npm run typecheck:mobile
       - name: Bundle mobile app

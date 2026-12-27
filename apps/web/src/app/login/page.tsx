@@ -3,7 +3,14 @@ import AuthPage from "../ui/auth-page";
 
 export const metadata: Metadata = { title: "Connexion", description: "Connecte-toi à ton espace Gigs pour retrouver ton historique de concerts.", robots: { index: false, follow: false } };
 
-export default function Login() {
+const NOTICES: Record<string, string> = {
+  registered: "Ton compte est créé. Clique sur le lien envoyé par email pour confirmer ton adresse.",
+  reset: "Ton mot de passe est changé. Connecte-toi avec le nouveau.",
+  deleted: "Ton compte et tous tes concerts ont été supprimés.",
+};
+
+export default async function Login({ searchParams }: { searchParams: Promise<{ notice?: string | string[] }> }) {
+  const { notice } = await searchParams;
   return (
     <AuthPage
       mode="login"
@@ -18,6 +25,7 @@ export default function Login() {
         ],
       }}
       card={{ eyebrow: "HEUREUX DE TE REVOIR", title: "Content de te revoir.", text: "Connecte-toi pour retrouver tous les concerts qui font ton histoire." }}
+      notice={typeof notice === "string" && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : undefined}
       other={{ question: "Pas encore de compte ?", label: "Créer un compte", href: "/register" }}
     />
   );
