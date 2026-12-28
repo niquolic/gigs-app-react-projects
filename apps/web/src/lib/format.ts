@@ -26,8 +26,8 @@ export function isoDay(offset = 0) {
 /** A gig counts as seen on its own day, like in the backend statistics. */
 export const isUpcoming = (isoDate: string) => isoDate.slice(0, 10) > isoDay();
 
-/** "Venue · City", without the missing part. */
-export const formatPlace = ({ venue, city }: { venue: string; city: string }) => [venue, city].filter(Boolean).join(" · ");
+/** "Venue, City", without the missing part. */
+export const formatPlace = ({ venue, city }: { venue: string; city: string }) => [venue, city].filter(Boolean).join(", ");
 
 /** "in 12 days" in three parts, so that the number can stand out. The number is empty for "tomorrow". */
 export function countdownParts(isoDate: string, language: AppLanguage) {

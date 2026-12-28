@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { browserLanguage, isLanguage, LANGUAGE_COOKIE, LANGUAGE_COOKIE_OPTIONS, LANGUAGE_HEADER } from "./lib/language";
+import { browserLanguage, isLanguage, LANGUAGE_COOKIE, LANGUAGE_HEADER } from "./lib/language";
+import { PREFERENCE_COOKIE_OPTIONS } from "./lib/preference-cookie";
 
 /**
  * Chooses the language of a page: "?lang=" (links of the emails and of the search engines), then the choice kept
@@ -14,7 +15,7 @@ export function proxy(request: NextRequest) {
   headers.set(LANGUAGE_HEADER, language);
   const response = NextResponse.next({ request: { headers } });
   // The next pages do not carry "?lang=".
-  if (isLanguage(asked) && asked !== kept) response.cookies.set(LANGUAGE_COOKIE, asked, LANGUAGE_COOKIE_OPTIONS);
+  if (isLanguage(asked) && asked !== kept) response.cookies.set(LANGUAGE_COOKIE, asked, PREFERENCE_COOKIE_OPTIONS);
   return response;
 }
 

@@ -29,7 +29,7 @@ export default function ConfirmEmailButton({ language }: { language: AppLanguage
     }
   }
 
-  if (state === "done") return <Notice action={<Link className="shrink-0 font-bold text-white underline" href="/dashboard">{t.openApp}</Link>}>{t.emailConfirmed}</Notice>;
+  if (state === "done") return <Notice action={<Link className="shrink-0 font-bold underline underline-offset-4 hover:decoration-3" href="/dashboard">{t.openApp}</Link>}>{t.emailConfirmed}</Notice>;
 
   return (
     <div className="space-y-5">

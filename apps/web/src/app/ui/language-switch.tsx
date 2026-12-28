@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
-import { rememberLanguage } from "../../lib/language";
+import { rememberPreference } from "../../lib/preference-cookie";
 import Button from "./button";
 
 const OTHER = {
@@ -20,7 +20,7 @@ export default function LanguageSwitch({ language, className = "" }: { language:
   async function change() {
     setSaving(true);
     try {
-      await rememberLanguage(other.language);
+      await rememberPreference("language", other.language);
       const url = new URL(window.location.href);
       // "?lang=" would win over the choice. The rest of the address stays: it can hold the token of an email.
       if (url.searchParams.has("lang")) {
@@ -32,7 +32,7 @@ export default function LanguageSwitch({ language, className = "" }: { language:
   }
 
   return (
-    <Button variant="secondary" className={`px-3 py-2 ${className}`} lang={other.language} aria-label={other.label} disabled={saving} onClick={() => void change()}>
+    <Button variant="secondary" size="small" className={className} lang={other.language} aria-label={other.label} disabled={saving} onClick={() => void change()}>
       <span className="sm:hidden" aria-hidden="true">{other.language.toUpperCase()}</span><span className="hidden sm:inline" aria-hidden="true">{other.name}</span>
     </Button>
   );

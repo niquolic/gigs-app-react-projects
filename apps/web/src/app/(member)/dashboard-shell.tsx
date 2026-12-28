@@ -3,21 +3,23 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import type { AppLanguage, UserPreferences } from "@gigs/shared/api/contracts";
-import { api, type Account, type Gig, type GigValues } from "../../lib/api";
+import type { AppLanguage } from "@gigs/shared/api/contracts";
+import { api, type Account, type Gig, type GigValues, type Preferences } from "../../lib/api";
 import { errorMessage } from "../../lib/error-message";
 import { gigsWorkbook, WORKBOOK_NAME } from "../../lib/gigs-workbook";
-import { rememberLanguage } from "../../lib/language";
 import { messages, type Messages } from "../../lib/messages";
+import { rememberPreference } from "../../lib/preference-cookie";
 import { ApiError } from "../../lib/request";
 import { returnPath, withReturnPath } from "../../lib/return-path";
+import { showTheme, type Theme } from "../../lib/theme";
+import { BANDS, type Band } from "../../lib/tones";
 import { downloadWorkbook } from "../../lib/xlsx-writer";
 import type { AttendedConcert } from "../ui/attendance-button";
 import AccountSidebar from "../ui/account-sidebar";
 import Alert from "../ui/alert";
 import Button from "../ui/button";
+import Container from "../ui/container";
 import GigEditor from "../ui/gig-editor";
-import Icon from "../ui/line-icon";
 import Logo from "../ui/logo";
 
 type Dashboard = {
@@ -25,7 +27,7 @@ type Dashboard = {
   gigs: Gig[];
   /** Changes whenever the gigs do: pages reload their statistics with it. */
   version: number;
-  preferences: UserPreferences;
+  preferences: Preferences;
   t: Messages;
   /** Null when it could not be loaded: the gigs still work. */
   account: Account | null;
@@ -34,7 +36,6 @@ type Dashboard = {
   /** Adds a gig from a concert of someone else. */
   openCopy: (concert: AttendedConcert) => void;
   openEdit: (gig: Gig) => void;
-  removeGig: (gig: Gig) => Promise<void>;
   /** Loads the gigs again, after a change made by a page. */
   reload: () => Promise<void>;
 };
@@ -47,13 +48,25 @@ export function useDashboard() {
   return dashboard;
 }
 
-/** `language` is the one of this browser: used until the preferences are known, and by the titles of the tabs. */
-export default function DashboardShell({ language, children }: { language: AppLanguage; children: ReactNode }) {
+/** Colour of each page, and the tab of the navigation it belongs to. */
+function lookOf(pathname: string): { band: Band; tab?: string } {
+  if (pathname === "/dashboard") return { band: "pink", tab: pathname };
+  if (pathname === "/dashboard/feed") return { band: "mint", tab: pathname };
+  if (pathname === "/dashboard/stats") return { band: "sky", tab: pathname };
+  if (pathname === "/dashboard/gigs" || pathname === "/dashboard/import") return { band: "yellow", tab: "/dashboard/gigs" };
+  if (pathname === "/dashboard/concert") return { band: "yellow" };
+  if (pathname === "/dashboard/artist") return { band: "red" };
+  if (pathname === "/dashboard/venue") return { band: "sky" };
+  return { band: "pink" };
+}
+
+/** `language` and `theme` are the ones of this browser: used until the preferences are known, and by the server. */
+export default function DashboardShell({ language, theme, children }: { language: AppLanguage; theme: Theme; children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [gigs, setGigs] = useState<Gig[]>([]);
   const [version, setVersion] = useState(0);
-  const [preferences, setPreferences] = useState<UserPreferences>({ language, currency: "EUR" });
+  const [preferences, setPreferences] = useState<Preferences>({ language, currency: "EUR", theme });
   const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -86,19 +99,21 @@ export default function DashboardShell({ language, children }: { language: AppLa
   // The browser follows the account, so that the titles of the tabs and the pages for visitors speak the same language.
   useEffect(() => {
     if (!ready || preferences.language === language) return;
-    rememberLanguage(preferences.language).then(() => router.refresh(), () => { /* Tried again at the next visit. */ });
+    rememberPreference("language", preferences.language).then(() => router.refresh(), () => { /* Tried again at the next visit. */ });
   }, [ready, preferences.language, language, router]);
+
+  // The same for the theme, which is shown at once.
+  useEffect(() => {
+    if (!ready) return;
+    showTheme(preferences.theme);
+    if (preferences.theme === theme) return;
+    rememberPreference("theme", preferences.theme).then(() => router.refresh(), () => { /* Tried again at the next visit. */ });
+  }, [ready, preferences.theme, theme, router]);
 
   const openAccount = useCallback(() => { setAccountStatus(null); setAccountOpen(true); }, []);
   const openCreate = useCallback(() => { setEditing(null); setCopied(null); setEditorOpen(true); }, []);
   const openCopy = useCallback((concert: AttendedConcert) => { setEditing(null); setCopied(concert); setEditorOpen(true); }, []);
   const openEdit = useCallback((gig: Gig) => { setEditing(gig); setEditorOpen(true); }, []);
-  const removeGig = useCallback(async (gig: Gig) => {
-    if (!window.confirm(t.confirmDelete)) return;
-    try { await api.deleteGig(gig.id); await load(); }
-    catch (cause) { setError(cause ?? true); }
-  }, [t, load]);
-
   async function saveGig(values: GigValues) {
     if (editing) await api.editGig({ id: editing.id, ...values });
     else await api.addGig(values);
@@ -106,7 +121,14 @@ export default function DashboardShell({ language, children }: { language: AppLa
     void load();
   }
 
-  async function savePreferences(next: UserPreferences) {
+  async function deleteGig(gig: Gig) {
+    if (!window.confirm(t.confirmDelete)) return;
+    setEditorOpen(false);
+    try { await api.deleteGig(gig.id); await load(); }
+    catch (cause) { setError(cause ?? true); }
+  }
+
+  async function savePreferences(next: Preferences) {
     const previous = preferences;
     setPreferences(next); setSaving(true); setAccountStatus(null);
     try {
@@ -126,44 +148,42 @@ export default function DashboardShell({ language, children }: { language: AppLa
     } catch { setAccountStatus({ error: true, message: t.exportError }); }
   }
 
-  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, openAccount, openCreate, openCopy, openEdit, removeGig, reload: load }), [gigs, version, preferences, t, account, openAccount, openCreate, openCopy, openEdit, removeGig, load]);
+  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, openAccount, openCreate, openCopy, openEdit, reload: load }), [gigs, version, preferences, t, account, openAccount, openCreate, openCopy, openEdit, load]);
 
-  const errorBanner = error !== null && <Alert className="mb-5" retry={{ label: t.retry, onClick: () => void load() }}>{errorMessage(error, t)}</Alert>;
+  const errorBanner = error !== null && <Alert retry={{ label: t.retry, onClick: () => void load() }}>{errorMessage(error, t)}</Alert>;
 
-  if (!ready) return <main className="grid min-h-screen place-content-center justify-items-center gap-4 px-4 text-slate-400"><Logo badge />{errorBanner || <p className="text-sm leading-6">{t.loading}</p>}</main>;
+  if (!ready) return <main className="grid min-h-screen place-content-center justify-items-center gap-4 px-4.5"><Logo />{errorBanner || <p className="type-print" role="status">{t.loading}</p>}</main>;
 
+  const look = lookOf(pathname);
   const tabs = [
-    { href: "/dashboard", label: t.navHome, icon: "home" as const },
-    { href: "/dashboard/gigs", label: t.navGigs, icon: "ticket" as const },
-    { href: "/dashboard/feed", label: t.navFeed, icon: "users" as const },
-    { href: "/dashboard/stats", label: t.navStats, icon: "chart" as const },
+    { href: "/dashboard", label: t.navHome },
+    { href: "/dashboard/gigs", label: t.navGigs },
+    { href: "/dashboard/feed", label: t.navFeed },
+    { href: "/dashboard/stats", label: t.navStats },
   ];
 
   return (
     <DashboardContext value={dashboard}>
-      <div className="min-h-screen bg-ink text-slate-100">
-        <header className="flex h-16 items-center justify-between gap-4 border-b border-white/10 px-4 sm:h-[76px] sm:px-8 lg:px-12 xl:px-20">
-          <Logo badge href="/dashboard" />
-          <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-white/10 bg-[#0b1220]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:static sm:flex sm:gap-1 sm:border-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none" aria-label={t.mainNav}>
-            {tabs.map((tab) => {
-              const current = pathname === tab.href;
-              return (
-                <Link className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition sm:min-h-0 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm ${current ? "text-white sm:bg-white/[0.08]" : "text-slate-400 hover:text-white"}`} key={tab.href} href={tab.href} aria-current={current ? "page" : undefined}>
-                  <Icon name={tab.icon} className={`size-[22px] sm:hidden ${current ? "text-indigo-300" : ""}`} />
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <Button variant="secondary" size="small" aria-haspopup="dialog" aria-expanded={accountOpen} aria-controls="account-sidebar" onClick={openAccount}>{t.account}</Button>
-        </header>
-        <main className="mx-auto w-[calc(100%-30px)] max-w-[1240px] pb-28 pt-6 sm:w-[calc(100%-48px)] sm:py-12">
-          {errorBanner}
+      <div className={`min-h-screen pb-24 sm:pb-0 ${BANDS[look.band]}`}>
+        <div className="on-color bg-band">
+          <Container className="flex min-h-19 items-center justify-between gap-4 sm:min-h-21">
+            <Logo href="/dashboard" />
+            <nav className="on-page fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t-2 bg-page pb-[env(safe-area-inset-bottom)] sm:on-color sm:static sm:flex sm:gap-1 sm:border-0 sm:bg-transparent sm:pb-0" aria-label={t.mainNav}>
+              {tabs.map(({ href, label }) => {
+                const current = look.tab === href;
+                return <Link className={`flex min-h-15 items-center justify-center px-1 text-center text-sm font-bold leading-tight sm:min-h-11 sm:px-3.5 sm:text-base ${current ? "bg-action text-on-action" : "underline-offset-4 hover:underline"}`} key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>;
+              })}
+            </nav>
+            <Button variant="secondary" size="small" aria-haspopup="dialog" aria-expanded={accountOpen} aria-controls="account-sidebar" onClick={openAccount}>{t.account}</Button>
+          </Container>
+        </div>
+        <main className="pb-14 sm:pb-20">
+          {errorBanner && <div className="bg-band pb-2"><Container>{errorBanner}</Container></div>}
           {children}
         </main>
       </div>
       <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={exportGigs} canExport={gigs.length > 0} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
-      {editorOpen && <GigEditor gig={editing} copied={copied} gigs={gigs} language={preferences.language} currency={preferences.currency} onSave={saveGig} onClose={() => setEditorOpen(false)} labels={t} />}
+      {editorOpen && <GigEditor gig={editing} copied={copied} gigs={gigs} language={preferences.language} currency={preferences.currency} onSave={saveGig} onDelete={editing ? () => void deleteGig(editing) : undefined} onClose={() => setEditorOpen(false)} labels={t} />}
     </DashboardContext>
   );
 }

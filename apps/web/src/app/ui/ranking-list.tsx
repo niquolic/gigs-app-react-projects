@@ -2,14 +2,19 @@ import Link from "next/link";
 
 export type Entry = { key: string; name: string; detail?: string; count: number; href?: string };
 
-/** Numbered names with their count. */
-export default function RankingList({ entries }: { entries: Entry[] }) {
+/** The first names of a large ranking are the largest. */
+const LARGE = ["text-[clamp(3.2rem,8vw,6rem)]", "text-[clamp(2.75rem,6.5vw,4.75rem)]", "text-[clamp(2.4rem,5.2vw,3.75rem)]", "text-[clamp(2.1rem,4.2vw,3rem)]"];
+
+/** Names in order, with their count. */
+export default function RankingList({ entries, large = false }: { entries: Entry[]; large?: boolean }) {
   return (
-    <ol>{entries.map((item, index) => (
-      <li className="flex items-center gap-3 border-t border-white/[0.07] py-3 text-sm" key={item.key}>
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-indigo-400/10 text-[11px] text-indigo-200">{index + 1}</span>
-        <span className="min-w-0 flex-1 break-words text-slate-200 md:truncate" title={[item.name, item.detail].filter(Boolean).join(", ")}>{item.href ? <Link className="transition hover:text-indigo-200 hover:underline" href={item.href}>{item.name}</Link> : item.name}{item.detail && <small className="ml-2 text-xs text-slate-400">{item.detail}</small>}</span>
-        <strong className="text-lg font-bold tabular-nums tracking-tight text-white">{item.count}</strong>
+    <ol>{entries.map(({ key, name, detail, count, href }, index) => (
+      <li className="flex items-baseline justify-between gap-4 border-b-2 py-2.5" key={key}>
+        <span className="min-w-0 wrap-break-word">
+          <span className={`type-poster block ${large ? LARGE[Math.min(index, LARGE.length - 1)] : "text-3xl"}`}>{href ? <Link className="hover:underline" href={href}>{name}</Link> : name}</span>
+          {detail && <span className="type-print block text-sm text-soft">{detail}</span>}
+        </span>
+        <strong className={`type-title ${large ? "text-2xl sm:text-3xl" : "text-xl"}`}>{count}</strong>
       </li>
     ))}</ol>
   );

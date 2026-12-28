@@ -10,5 +10,5 @@ export function LanguageOptions() {
 }
 
 export function CurrencyOptions({ language }: { language: AppLanguage }) {
-  return <>{Object.entries(CURRENCIES[language]).map(([code, name]) => <option key={code} value={code}>{code} — {name}</option>)}</>;
+  return <>{Object.entries(CURRENCIES[language]).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}</>;
 }

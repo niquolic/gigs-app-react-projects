@@ -33,8 +33,8 @@ export default function PagedList<T>({ first, load, children, labels }: PagedLis
   return (
     <>
       {children(pages.flatMap((page) => page.content))}
-      {failed && <p className="pt-3 text-sm text-rose-200" role="alert">{labels.genericError}</p>}
-      {last.hasNext && <Button variant="link" className="py-3" disabled={loading} onClick={() => void loadMore()}>{failed ? labels.retry : `${labels.more} →`}</Button>}
+      {failed && <p className="pt-3 font-bold text-danger" role="alert">{labels.genericError}</p>}
+      {last.hasNext && <Button variant="link" className="mt-2 min-h-11" disabled={loading} onClick={() => void loadMore()}>{failed ? labels.retry : labels.more}</Button>}
     </>
   );
 }

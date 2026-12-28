@@ -30,8 +30,8 @@ export default function AccountLogin({ account, onChange, labels }: AccountLogin
 
   return (
     <section>
-      <h3 className="text-sm font-semibold text-slate-300">{labels.login}</h3>
-      <p className="mt-2 break-all text-sm text-white">{account.login}</p>
+      <h3 className="type-title text-xl">{labels.login}</h3>
+      <p className="mt-2 break-all text-lg">{account.login}</p>
       {editing ? <form className="mt-4 space-y-4" onSubmit={submit}>
         <LabelledInput label={labels.newLogin} {...LOGIN_FIELD} title={labels.loginRules} hint={account.profile.isPublic ? labels.loginMoves : labels.loginRules} value={login} onValueChange={setLogin} />
         <LabelledInput label={labels.currentPassword} type="password" required autoComplete="current-password" value={password} onValueChange={setPassword} />
@@ -40,7 +40,7 @@ export default function AccountLogin({ account, onChange, labels }: AccountLogin
           <Button variant="secondary" size="small" disabled={busy} onClick={close}>{labels.cancel}</Button>
           <Button className="flex-1" size="small" type="submit" disabled={busy}>{labels.saveLogin}</Button>
         </div>
-      </form> : <Button variant="chip" className="-ml-2 mt-1 p-2" onClick={() => setEditing(true)}>{labels.changeLogin}</Button>}
+      </form> : <Button variant="chip" className="mt-1 min-h-11" onClick={() => setEditing(true)}>{labels.changeLogin}</Button>}
     </section>
   );
 }

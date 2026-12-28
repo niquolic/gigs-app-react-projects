@@ -10,7 +10,7 @@ import LabelledInput from "./labelled-input";
 
 type AccountEmailProps = { account: Account; onChange: (account: Account) => void; labels: Messages };
 
-const BADGE = "shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold";
+const BADGE = "type-print shrink-0 px-2 py-0.5 text-sm font-bold text-ink";
 
 /** Confirmed and pending addresses of the account, and the form to change them. */
 export default function AccountEmail({ account, onChange, labels }: AccountEmailProps) {
@@ -41,13 +41,13 @@ export default function AccountEmail({ account, onChange, labels }: AccountEmail
 
   return (
     <section>
-      <h3 className="text-sm font-semibold text-slate-300">{labels.email}</h3>
-      {account.email && <p className="mt-2 flex items-center justify-between gap-3 text-sm text-white"><span className="min-w-0 break-all">{account.email}</span><span className={`${BADGE} bg-emerald-400/15 text-emerald-200`}>{labels.confirmed}</span></p>}
+      <h3 className="type-title text-xl">{labels.email}</h3>
+      {account.email && <p className="mt-2 flex items-center justify-between gap-3 text-lg"><span className="min-w-0 break-all">{account.email}</span><span className={`${BADGE} bg-mint`}>{labels.confirmed}</span></p>}
       {account.pendingEmail && <>
-        <p className="mt-2 flex items-center justify-between gap-3 text-sm text-white"><span className="min-w-0 break-all">{account.pendingEmail}</span><span className={`${BADGE} bg-amber-300/15 text-amber-200`}>{labels.toConfirm}</span></p>
-        <p className="mt-1 text-xs leading-5 text-slate-400">{labels.pendingHint}</p>
+        <p className="mt-2 flex items-center justify-between gap-3 text-lg"><span className="min-w-0 break-all">{account.pendingEmail}</span><span className={`${BADGE} bg-yellow`}>{labels.toConfirm}</span></p>
+        <p className="mt-1 leading-snug">{labels.pendingHint}</p>
       </>}
-      {!account.email && !account.pendingEmail && <p className="mt-2 text-xs leading-5 text-slate-400">{labels.noEmailHint}</p>}
+      {!account.email && !account.pendingEmail && <p className="mt-2 leading-snug">{labels.noEmailHint}</p>}
 
       {editing ? <form className="mt-4 space-y-4" onSubmit={submit}>
         <LabelledInput label={labels.newEmail} type="email" required maxLength={254} autoComplete="email" value={email} onValueChange={setEmail} />
@@ -59,12 +59,12 @@ export default function AccountEmail({ account, onChange, labels }: AccountEmail
         </div>
       </form> : <>
         {error && <Alert className="mt-3">{error}</Alert>}
-        <div className="-ml-2 mt-2 flex flex-wrap gap-1">
-          <Button variant="chip" className="p-2" onClick={() => { setResent(false); setError(""); setEditing(true); }}>{account.email || account.pendingEmail ? labels.changeEmail : labels.addEmail}</Button>
-          {account.pendingEmail && <Button variant="chip" className="p-2" disabled={busy} onClick={() => void run(async () => { await api.resendConfirmation(); setResent(true); })}>{labels.resendEmail}</Button>}
+        <div className="mt-1 flex flex-wrap gap-x-5">
+          <Button variant="chip" className="min-h-11" onClick={() => { setResent(false); setError(""); setEditing(true); }}>{account.email || account.pendingEmail ? labels.changeEmail : labels.addEmail}</Button>
+          {account.pendingEmail && <Button variant="chip" className="min-h-11" disabled={busy} onClick={() => void run(async () => { await api.resendConfirmation(); setResent(true); })}>{labels.resendEmail}</Button>}
         </div>
       </>}
-      <p className="text-xs text-indigo-200" role="status">{resent && labels.emailResent}</p>
+      <p className="font-bold" role="status">{resent && labels.emailResent}</p>
     </section>
   );
 }

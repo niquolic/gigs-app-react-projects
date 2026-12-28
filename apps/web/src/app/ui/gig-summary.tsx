@@ -3,40 +3,49 @@ import Link from "next/link";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
 import type { PublicGig } from "../../lib/api";
 import { artistPath, concertPath, venuePath } from "../../lib/community";
-import { formatGigDate, formatPlace, isUpcoming } from "../../lib/format";
+import { formatPlace, isUpcoming } from "../../lib/format";
 import type { Messages } from "../../lib/messages";
 import { profilePath } from "../../lib/return-path";
-import Stars from "./stars";
+import { toneOf } from "../../lib/tones";
+import RatingDots from "./rating-dots";
+import Ticket from "./ticket";
+import TicketDate from "./ticket-date";
 
-type GigSummaryProps = { gig: PublicGig; author?: string; language: AppLanguage; labels: Messages; aside?: ReactNode };
+type GigSummaryProps = {
+  gig: PublicGig;
+  author?: string;
+  language: AppLanguage;
+  labels: Messages;
+  aside?: ReactNode;
+  /** The year is left out where the list already says it. */
+  year?: boolean;
+};
 
-const LINK = "transition hover:text-indigo-200 hover:underline";
+const LINK = "hover:underline";
 
-/** One gig of a list: date, artists, place, rating and review. `aside` holds what can be done with it. */
-export default function GigSummary({ gig, author, language, labels, aside }: GigSummaryProps) {
+/** One gig of a list, as a ticket: date, artists, place, rating and review. `aside` holds what can be done with it. */
+export default function GigSummary({ gig, author, language, labels, aside, year }: GigSummaryProps) {
   const upcoming = isUpcoming(gig.date);
   // Some old gigs have no venue or no city: they cannot be recognised in the gigs of other people.
   const located = Boolean(gig.venue && gig.city);
+  const [headliner = "", ...others] = gig.bands;
 
   return (
-    <article className="grid grid-cols-[52px_minmax(0,1fr)_auto] items-start gap-3 border-t border-white/[0.07] py-4 sm:grid-cols-[68px_minmax(0,1fr)_auto] sm:gap-4">
-      <div className="border-r border-dashed border-slate-500/40 pr-2 text-center sm:pr-3">
-        <strong className="text-xl font-bold tracking-tight text-white">{formatGigDate(gig.date, language, { day: "numeric" })}</strong>
-        <span className="mt-0.5 block text-[11px] text-slate-400">{formatGigDate(gig.date, language, { month: "short", year: "numeric" })}</span>
-      </div>
-      <div className="min-w-0">
-        {author && <Link className={`mb-0.5 block truncate text-lg font-bold leading-6 text-indigo-300 ${LINK}`} href={profilePath(author)}>{author}</Link>}
-        <h3 className="break-words text-sm font-semibold leading-6 text-slate-100">{gig.bands.map((band, index) => <Fragment key={band}>{index > 0 && " · "}<Link className={LINK} href={artistPath(band)}>{band}</Link></Fragment>)}</h3>
-        <p className="break-words text-sm leading-6 text-slate-400">{located ? <Link className={LINK} href={venuePath(gig)}>{formatPlace(gig)}</Link> : formatPlace(gig)}{gig.country && `, ${gig.country}`}</p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {upcoming
-            ? <span className="rounded-md bg-amber-300/15 px-2 py-0.5 text-xs font-semibold text-amber-200">{labels.upcoming}</span>
-            : gig.rating != null && <Stars rating={gig.rating} language={language} labels={labels} />}
-          {located && <Link className={`text-xs font-semibold text-indigo-300 ${LINK}`} href={concertPath(gig)}>{upcoming ? labels.whoGoes : labels.whoWasThere}</Link>}
+    <Ticket tone={toneOf(headliner)} stub={<TicketDate date={gig.date} language={language} year={year} />}>
+      <div className="flex min-w-0 flex-col gap-x-6 gap-y-2.5 px-3.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="min-w-0 flex-1">
+          {author && <Link className={`type-title mb-1.5 inline-block max-w-full truncate py-1 text-xl ${LINK}`} href={profilePath(author)}>{author}</Link>}
+          <h3 className="type-poster wrap-break-word text-[2rem]">{headliner ? <Link className={LINK} href={artistPath(headliner)}>{headliner}</Link> : labels.untitledGig}</h3>
+          {others.length > 0 && <p className="type-print mt-1.5 wrap-break-word text-sm">{labels.with} {others.map((band, index) => <Fragment key={band}>{index > 0 && ", "}<Link className={LINK} href={artistPath(band)}>{band}</Link></Fragment>)}</p>}
+          <p className="type-print mt-1 wrap-break-word text-sm">{located ? <Link className={LINK} href={venuePath(gig)}>{formatPlace(gig)}</Link> : formatPlace(gig)}{gig.country && `, ${gig.country}`}</p>
+          {gig.review && <p className="mt-2.5 whitespace-pre-line wrap-break-word leading-snug">{gig.review}</p>}
         </div>
-        {gig.review && <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-300">{gig.review}</p>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:max-w-[52%] sm:justify-end">
+          {!upcoming && gig.rating != null && <RatingDots rating={gig.rating} language={language} labels={labels} />}
+          {located && <Link className="py-2 font-bold underline underline-offset-4 hover:decoration-3" href={concertPath(gig)}>{upcoming ? labels.whoGoes : labels.whoWasThere}</Link>}
+          {aside}
+        </div>
       </div>
-      {aside}
-    </article>
+    </Ticket>
   );
 }

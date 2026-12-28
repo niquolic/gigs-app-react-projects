@@ -14,7 +14,7 @@ type GigListProps = {
 export default function GigList({ gigs, own = false }: GigListProps) {
   const { t, preferences: { language } } = useDashboard();
   return (
-    <div className="-mt-2 [&>article:first-child]:border-t-0">
+    <div className="grid gap-2.5">
       {/* These gigs have no ID, and the list only grows at its end. */}
       {gigs.map((gig, index) => <GigSummary key={index} gig={gig} author={"login" in gig ? gig.login : undefined} language={language} labels={t} aside={own ? undefined : <AttendanceButton concert={gig} />} />)}
     </div>

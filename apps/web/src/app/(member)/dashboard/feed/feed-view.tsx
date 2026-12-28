@@ -2,13 +2,16 @@
 
 import { api } from "../../../../lib/api";
 import { useLoaded } from "../../../../lib/use-loaded";
+import Columns from "../../../ui/columns";
+import Container from "../../../ui/container";
 import GigList from "../../../ui/gig-list";
 import LoadStatus from "../../../ui/load-status";
 import MemberList from "../../../ui/member-list";
 import MemberSearch from "../../../ui/member-search";
+import PageHeader from "../../../ui/page-header";
 import PagedList from "../../../ui/paged-list";
-import Panel, { PageTitle } from "../../../ui/panel";
 import PrivateProfileNotice from "../../../ui/private-profile-notice";
+import Section from "../../../ui/section";
 import { useDashboard } from "../../dashboard-shell";
 
 const loadFeed = async () => {
@@ -23,28 +26,27 @@ export default function FeedView() {
 
   return (
     <>
-      <PageTitle title={t.feedTitle} subtitle={t.feedSubtitle} />
-      <PrivateProfileNotice className="mb-4 sm:mb-5" />
-      <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
-        <Panel title={t.findMember} className="lg:col-start-2"><MemberSearch version={revision} onFollowChange={refresh} labels={t} /></Panel>
-        <div className="grid min-w-0 gap-4 sm:gap-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {!data ? <LoadStatus failed={error !== null} onRetry={refresh} labels={t} /> : <>
-            {data.upcoming.length > 0 && <Panel title={t.upcomingGigs}><GigList gigs={data.upcoming} /></Panel>}
-            <Panel title={t.latestGigs}>
-              {data.gigs.content.length === 0
-                ? <p className="text-sm leading-6 text-slate-400">{data.follows.following.length ? t.noFollowedGigs : t.emptyFeed}</p>
-                : <PagedList key={revision} first={data.gigs} load={api.getFeed} labels={t}>{(gigs) => <GigList gigs={gigs} />}</PagedList>}
-            </Panel>
-          </>}
-        </div>
-        {data && <div className="grid min-w-0 gap-4 sm:gap-5 lg:col-start-2">
-          {data.follows.following.length > 0 && <Panel title={t.following}><MemberList members={data.follows.following} onFollowChange={refresh} labels={t} /></Panel>}
-          {data.follows.followerCount > 0 && <Panel title={`${t.followers} (${data.follows.followerCount})`}>
+      <PageHeader title={t.feedTitle} subtitle={t.feedSubtitle} />
+      <Container className="grid gap-10 pt-8 sm:pt-11">
+        <PrivateProfileNotice />
+        <Columns aside={<>
+          <Section title={t.findMember} size="small"><MemberSearch version={revision} onFollowChange={refresh} labels={t} /></Section>
+          {data && data.follows.following.length > 0 && <Section title={t.following} size="small"><MemberList members={data.follows.following} onFollowChange={refresh} labels={t} /></Section>}
+          {data && data.follows.followerCount > 0 && <Section title={`${t.followers} (${data.follows.followerCount})`} size="small">
             <MemberList members={data.follows.followers} onFollowChange={refresh} labels={t} />
-            {data.follows.followerCount > data.follows.followers.length && <p className="pt-2 text-xs leading-5 text-slate-400">{t.hiddenFollowers}</p>}
-          </Panel>}
-        </div>}
-      </div>
+            {data.follows.followerCount > data.follows.followers.length && <p className="pt-3 text-sm leading-snug text-soft">{t.hiddenFollowers}</p>}
+          </Section>}
+        </>}>
+          {!data ? <LoadStatus failed={error !== null} onRetry={refresh} labels={t} /> : <>
+            {data.upcoming.length > 0 && <Section title={t.upcomingGigs}><GigList gigs={data.upcoming} /></Section>}
+            <Section title={t.latestGigs}>
+              {data.gigs.content.length === 0
+                ? <p className="text-lg leading-snug">{data.follows.following.length ? t.noFollowedGigs : t.emptyFeed}</p>
+                : <PagedList key={revision} first={data.gigs} load={api.getFeed} labels={t}>{(gigs) => <GigList gigs={gigs} />}</PagedList>}
+            </Section>
+          </>}
+        </Columns>
+      </Container>
     </>
   );
 }

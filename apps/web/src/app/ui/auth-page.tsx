@@ -3,11 +3,13 @@ import type { AppLanguage } from "@gigs/shared/api/contracts";
 import { messages } from "../../lib/messages";
 import { publicMessages } from "../../lib/public-messages";
 import { withReturnPath } from "../../lib/return-path";
-import AuthCard from "./auth-card";
+import { SAMPLE_GIGS } from "../../lib/sample-gigs";
+import { BANDS } from "../../lib/tones";
 import AuthForm from "./auth-form";
 import LanguageSwitch from "./language-switch";
 import Logo from "./logo";
 import Notice from "./notice";
+import SampleTicket from "./sample-ticket";
 
 type AuthPageProps = {
   mode: "login" | "register";
@@ -18,30 +20,33 @@ type AuthPageProps = {
 };
 
 const OTHER_PAGE = { login: "/register", register: "/login" };
+const BAND = { login: BANDS.sky, register: BANDS.red };
+const [JUSTICE, , MAALOUF, , ZAHO] = SAMPLE_GIGS;
 
-/** Login and register pages: pitch on the left, form on the right. */
+const LINK = "font-bold underline underline-offset-4 hover:decoration-3";
+
+/** Login and register pages: a few tickets on the left, the form on the right. */
 export default function AuthPage({ mode, language, notice, next }: AuthPageProps) {
-  const { diary, privacy, [mode]: { pitch, card, other } } = publicMessages[language];
+  const { privacy, [mode]: { title, text, other } } = publicMessages[language];
   return (
-    <main className="relative grid min-h-screen bg-ink text-slate-100 lg:grid-cols-2">
-      <section className="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-[radial-gradient(ellipse_at_15%_15%,rgba(99,102,241,0.22),transparent_55%),#0b1120] p-12 lg:flex xl:p-20">
-        <Logo href="/" dot className="text-2xl" />
-        <div className="relative z-10 max-w-xl">
-          <p className="text-xs font-bold tracking-[0.2em] text-indigo-300">{diary}</p>
-          <h1 className="mt-6 text-5xl font-black leading-tight tracking-tight text-white">{pitch.title}</h1>
-          <p className="mt-6 text-base leading-8 text-slate-400">{pitch.text}</p>
-          <div className="mt-10 space-y-4 text-sm text-slate-300">{pitch.points.map((point) => <p key={point.text}>{point.icon} <span className="ml-2">{point.text}</span></p>)}</div>
+    <main className={`grid min-h-screen lg:grid-cols-[1.1fr_1fr] ${BAND[mode]}`}>
+      <section className="on-color flex flex-col overflow-hidden bg-band px-4.5 pb-9 sm:px-10 lg:pb-12 xl:pl-[max(2.5rem,calc(50vw-620px))]">
+        <div className="flex min-h-19 items-center justify-between gap-4 sm:min-h-21"><Logo href="/" /><LanguageSwitch language={language} /></div>
+        <h1 className="type-title mt-5 max-w-[10em] text-balance text-[2.6rem] sm:text-[4rem] lg:mt-9">{title}</h1>
+        <p className="mt-4 max-w-md text-lg leading-snug sm:text-xl">{text}</p>
+        <div className="mt-auto hidden pt-12 lg:block" aria-hidden="true">
+          <SampleTicket className="-rotate-6 translate-x-4" gig={MAALOUF} language={language} tone="pink" />
+          <SampleTicket className="relative -mt-7 ml-20 rotate-3" gig={JUSTICE} language={language} tone="yellow" />
+          <SampleTicket className="relative -mt-3 -rotate-3" gig={ZAHO} language={language} tone="mint" />
         </div>
-        <p className="text-xs text-slate-600">{privacy}</p>
       </section>
-      <section className="flex items-center justify-center px-5 py-12 sm:px-10">
+      <section className="flex justify-center px-4.5 py-9 sm:px-10 lg:items-center lg:py-14">
         <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center justify-between lg:mb-5 lg:justify-end"><span className="lg:hidden"><Logo href="/" dot /></span><LanguageSwitch language={language} /></div>
-          <AuthCard {...card} footer={<>{other.question} <Link className="font-bold text-indigo-300 hover:text-indigo-200" href={withReturnPath(OTHER_PAGE[mode], next)}>{other.label}</Link></>}>
-            {notice && <Notice className="mb-6">{notice}</Notice>}
-            <AuthForm mode={mode} language={language} next={next} />
-          </AuthCard>
-          <Link className="mt-6 inline-block text-sm text-slate-500 transition hover:text-white" href="/">← {messages[language].backHome}</Link>
+          {notice && <Notice className="mb-7">{notice}</Notice>}
+          <AuthForm mode={mode} language={language} next={next} />
+          <p className="mt-6">{other.question} <Link className={LINK} href={withReturnPath(OTHER_PAGE[mode], next)}>{other.label}</Link></p>
+          <p className="mt-8 text-sm text-soft">{privacy}</p>
+          <Link className={`mt-1 inline-flex min-h-11 items-center text-sm ${LINK}`} href="/">{messages[language].backHome}</Link>
         </div>
       </section>
     </main>

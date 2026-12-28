@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { api, type Member } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
-import { BOX, BOX_OK, FOCUS } from "./field";
+import { BOX_OK, INPUT } from "./field";
 import MemberList from "./member-list";
 
 const MIN_LENGTH = 2;
@@ -33,8 +33,8 @@ export default function MemberSearch({ version, onFollowChange, labels }: Member
   const searching = query.length >= MIN_LENGTH;
   return (
     <>
-      <input className={`${BOX} ${BOX_OK} ${FOCUS} block h-12 px-4`} type="search" maxLength={30} autoCapitalize="none" spellCheck={false} aria-label={labels.findMember} aria-describedby={hintId} placeholder={labels.findMemberPlaceholder} value={text} onChange={(event) => setText(event.target.value)} />
-      <p className="mt-2 text-xs leading-5 text-slate-400" id={hintId} role="status">
+      <input className={`${INPUT} ${BOX_OK}`} type="search" maxLength={30} autoCapitalize="none" spellCheck={false} aria-label={labels.findMember} aria-describedby={hintId} placeholder={labels.findMemberPlaceholder} value={text} onChange={(event) => setText(event.target.value)} />
+      <p className="mt-2 text-sm leading-snug text-soft" id={hintId} role="status">
         {searching && failed ? labels.genericError : searching && found?.query === query && !found.members.length ? labels.noMember : labels.findMemberHint}
       </p>
       {searching && found && found.members.length > 0 && <div className="mt-2"><MemberList members={found.members} onFollowChange={onFollowChange} labels={labels} /></div>}

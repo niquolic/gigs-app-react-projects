@@ -10,7 +10,6 @@ import { useDashboard } from "../(member)/dashboard-shell";
 import Alert from "./alert";
 import Button from "./button";
 import Dialog from "./dialog";
-import Icon from "./line-icon";
 
 /** Button that opens the image of the user's figures. Hidden until there is a gig to talk about. */
 export default function ShareStory({ className = "" }: { className?: string }) {
@@ -20,7 +19,7 @@ export default function ShareStory({ className = "" }: { className?: string }) {
   if (gigs.every((gig) => isUpcoming(gig.date))) return null;
   return (
     <>
-      <Button variant="secondary" size="medium" className={`gap-2 ${className}`} aria-haspopup="dialog" onClick={() => setOpen(true)}><Icon name="share" className="size-4" />{t.share}</Button>
+      <Button variant="secondary" size="large" className={className} aria-haspopup="dialog" onClick={() => setOpen(true)}>{t.share}</Button>
       {open && <StoryDialog onClose={() => setOpen(false)} />}
     </>
   );
@@ -61,15 +60,15 @@ function StoryDialog({ onClose }: { onClose: () => void }) {
   const shareable = story !== null && canShare(story.file);
 
   return (
-    <Dialog dialogRef={dialogRef} title={t.storyDialog} eyebrow={t.share} closeLabel={t.close} onRequestClose={() => dialogRef.current?.close()} onClose={onClose}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-7">
-        <p className="mb-4 text-sm leading-6 text-slate-400">{t.storyHint}</p>
+    <Dialog dialogRef={dialogRef} title={t.storyDialog} closeLabel={t.close} onRequestClose={() => dialogRef.current?.close()} onClose={onClose}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-8">
+        <p className="mb-4 leading-snug">{t.storyHint}</p>
         {error === "load" ? <Alert retry={{ label: t.retry, onClick: () => void load() }}>{t.genericError}</Alert>
-          : story ? <img className="mx-auto h-[52dvh] w-auto rounded-2xl border border-white/10" src={story.url} alt={t.storyAlt} width={1080} height={1920} />
-          : <div className="mx-auto grid aspect-[9/16] h-[52dvh] place-items-center rounded-2xl border border-white/10 text-sm text-slate-400" role="status">{t.storyLoading}</div>}
+          : story ? <img className="mx-auto h-[52dvh] w-auto border-2 border-fg" src={story.url} alt={t.storyAlt} width={1080} height={1920} />
+          : <div className="mx-auto grid aspect-[9/16] h-[52dvh] place-items-center border-2 border-dashed" role="status">{t.storyLoading}</div>}
         {error === "share" && <Alert className="mt-4">{t.storyShareError}</Alert>}
       </div>
-      <footer className="flex gap-3 border-t border-white/10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-7 sm:pb-5">
+      <footer className="flex gap-3 border-t-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-8 sm:pb-6">
         <Button variant={shareable ? "secondary" : "primary"} size="large" className="flex-1 sm:flex-none" disabled={!story} onClick={() => story && downloadBlob(story.file, STORY_NAME)}>{t.download}</Button>
         {shareable && <Button size="large" className="flex-1 sm:flex-none" onClick={() => void share(story.file)}>{t.share}</Button>}
       </footer>

@@ -6,9 +6,12 @@ import { artistPath, venuePath } from "../../../../lib/community";
 import { formatMoney, formatRating, isUpcoming } from "../../../../lib/format";
 import Alert from "../../../ui/alert";
 import ColumnChart from "../../../ui/column-chart";
+import Container from "../../../ui/container";
+import Figures from "../../../ui/figures";
 import FirstGigs from "../../../ui/first-gigs";
-import Panel, { PageTitle, StatTile } from "../../../ui/panel";
+import PageHeader from "../../../ui/page-header";
 import Ranking, { toRanking } from "../../../ui/ranking";
+import Section from "../../../ui/section";
 import ShareStory from "../../../ui/share-story";
 import { yearColumns } from "../../../../lib/year-columns";
 import { useDashboard } from "../../dashboard-shell";
@@ -39,33 +42,38 @@ export default function StatsView() {
   const formatCount = (count: number) => `${count} ${count === 1 ? t.gigCountOne : t.gigCount}`;
   const ratingCounts = new Map(ratings?.distribution.map((item) => [item.rating, item.count]));
 
-  if (gigs.every((gig) => isUpcoming(gig.date))) return <><PageTitle title={t.statsTitle} /><p className="mb-4 text-sm leading-6 text-slate-400">{t.noStats}</p>{gigs.length === 0 && <FirstGigs />}</>;
+  if (gigs.every((gig) => isUpcoming(gig.date))) return <PageHeader title={t.statsTitle} subtitle={t.noStats}>{gigs.length === 0 && <FirstGigs />}</PageHeader>;
 
   return (
     <>
-      <PageTitle title={t.statsTitle} subtitle={t.statsSubtitle} action={<ShareStory className="w-full sm:w-auto" />} />
-      {failed && <Alert className="mb-5" retry={{ label: t.retry, onClick: () => void load() }}>{t.error}</Alert>}
-      {stats && <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5 [&>:nth-child(3)]:col-span-2 lg:[&>:nth-child(3)]:col-span-1">
-        <StatTile label={t.total} value={stats.totalNumberOfGigs} />
-        <StatTile label={t.year} value={stats.totalNumberOfGigsThisYear} />
-        <StatTile label={t.bandsSeen} value={stats.totalNumberOfBands ?? "—"} />
-        <StatTile label={t.spent} value={formatMoney(stats.totalPrice, currency, language)} />
-        <StatTile label={t.spentYear} value={formatMoney(stats.priceThisYear, currency, language)} />
-      </section>}
-      <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
-        {years.length > 0 && <Panel title={t.perYear}><ColumnChart title={t.perYear} columns={yearColumns(years)} format={formatCount} /></Panel>}
-        {ratings && <Panel title={t.ratings} action={ratings.average !== null && <span className="text-sm text-slate-400"><strong className="text-lg font-bold text-white">{formatRating(ratings.average, language)}</strong> ★ {t.average}</span>}>
-          {ratings.count === 0 ? <p className="text-sm text-slate-400">{t.noRatings}</p> : <ColumnChart title={t.ratings} format={formatCount} columns={Array.from({ length: 10 }, (_, index) => {
-            const rating = (index + 1) / 2;
-            return { key: String(rating), name: `${formatRating(rating, language)} ★`, tick: Number.isInteger(rating) ? `${rating} ★` : "", count: ratingCounts.get(rating) ?? 0 };
-          })} />}
-        </Panel>}
+      <PageHeader title={t.statsTitle} subtitle={t.statsSubtitle} action={<ShareStory />}>
+        {years.length > 0 && <ColumnChart tall title={t.perYear} columns={yearColumns(years)} format={formatCount} />}
+      </PageHeader>
+      <Container className="grid gap-12 pt-8 sm:gap-16 sm:pt-10">
+        {failed && <Alert retry={{ label: t.retry, onClick: () => void load() }}>{t.error}</Alert>}
+        {stats && <Figures items={[
+          { label: t.total, value: stats.totalNumberOfGigs },
+          { label: t.year, value: stats.totalNumberOfGigsThisYear },
+          { label: t.bandsSeen, value: stats.totalNumberOfBands ?? "–" },
+          { label: t.spent, value: formatMoney(stats.totalPrice, currency, language) },
+          { label: t.spentYear, value: formatMoney(stats.priceThisYear, currency, language) },
+        ]} />}
         {/* The key reloads the rankings from their first page when the gigs change. */}
-        <Ranking key={`bands-${version}`} title={t.bands} load={loadBands} labels={t} />
-        <Ranking key={`countries-${version}`} title={t.countries} load={loadCountries} labels={t} />
-        <Ranking key={`venues-${version}`} title={t.venues} load={loadVenues} labels={t} />
-        <Ranking key={`years-${version}`} title={t.years} load={loadYears} labels={t} />
-      </div>
+        <Ranking large key={`bands-${version}`} title={t.bands} load={loadBands} labels={t} />
+        <div className="grid items-start gap-12 md:grid-cols-2 md:gap-14">
+          <Ranking key={`venues-${version}`} title={t.venues} load={loadVenues} labels={t} />
+          <div className="grid gap-12">
+            {ratings && <Section size="small" title={t.ratings} action={ratings.average !== null && <span><strong className="type-title text-xl">{formatRating(ratings.average, language)}</strong> {t.average}</span>}>
+              {ratings.count === 0 ? <p>{t.noRatings}</p> : <div className="[--bar:var(--mint)]"><ColumnChart title={t.ratings} format={formatCount} columns={Array.from({ length: 10 }, (_, index) => {
+                const rating = (index + 1) / 2;
+                return { key: String(rating), name: `${formatRating(rating, language)} / 5`, tick: Number.isInteger(rating) ? String(rating) : "", count: ratingCounts.get(rating) ?? 0 };
+              })} /></div>}
+            </Section>}
+            <Ranking key={`countries-${version}`} title={t.countries} load={loadCountries} labels={t} />
+          </div>
+          <Ranking key={`years-${version}`} title={t.years} load={loadYears} labels={t} />
+        </div>
+      </Container>
     </>
   );
 }

@@ -1,22 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { AppLanguage, UserPreferences } from "@gigs/shared/api/contracts";
-import type { Account } from "../../lib/api";
+import { useEffect, useRef, type ReactNode } from "react";
+import type { AppLanguage } from "@gigs/shared/api/contracts";
+import type { Account, Preferences } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
 import AccountEmail from "./account-email";
 import AccountLogin from "./account-login";
 import AccountProfile from "./account-profile";
-import Button from "./button";
+import Button, { ButtonLink } from "./button";
 import DeleteAccount from "./delete-account";
+import Icon from "./line-icon";
 import { CurrencyOptions, LanguageOptions } from "./preference-options";
-import Select from "./select";
+import { LabelledSelect } from "./select";
+import ThemeChoice from "./theme-choice";
 
 type AccountSidebarProps = {
   open: boolean;
   onClose: () => void;
-  preferences: UserPreferences;
-  onChange: (preferences: UserPreferences) => void;
+  preferences: Preferences;
+  onChange: (preferences: Preferences) => void;
   onExport: () => void;
   canExport: boolean;
   saving: boolean;
@@ -26,7 +28,7 @@ type AccountSidebarProps = {
   labels: Messages;
 };
 
-const SELECT = "mt-2 block w-full rounded-xl border border-white/10 bg-[#0d1423] py-3 pl-4 text-sm font-semibold text-white outline-none transition focus-visible:border-indigo-400";
+const Block = ({ children }: { children: ReactNode }) => <div className="border-b-2 px-5 py-6 sm:px-7">{children}</div>;
 
 export default function AccountSidebar({ open, onClose, preferences, onChange, onExport, canExport, saving, status, account, onAccountChange, labels }: AccountSidebarProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -45,39 +47,41 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
       aria-labelledby="account-sidebar-title"
       onClose={onClose}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
-      className="fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-[88%] max-w-sm translate-x-full border-l border-white/15 bg-[#111a2b] p-0 text-slate-100 shadow-2xl shadow-black/50 transition-[translate,display,overlay] transition-discrete duration-300 backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none"
+      className="on-page fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-[92%] max-w-md translate-x-full bg-page p-0 transition-[translate,display,overlay] transition-discrete duration-300 backdrop:bg-ink/70 open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none"
     >
-      <div className="flex h-full flex-col overflow-y-auto p-6">
-        <div className="mb-8 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-white" id="account-sidebar-title">{labels.account}</h2>
-          <Button variant="icon" className="size-9 rounded-lg hover:bg-white/10" onClick={onClose} aria-label={labels.close}>×</Button>
+      <div className="flex h-full flex-col overflow-y-auto">
+        <div className="on-color flex items-center justify-between gap-3 bg-mint px-5 py-5 sm:px-7">
+          <h2 className="type-title text-[1.7rem]" id="account-sidebar-title">{labels.account}</h2>
+          <Button variant="icon" className="-mr-2" onClick={onClose} aria-label={labels.close}><Icon name="close" className="size-5" /></Button>
         </div>
-        <div className="space-y-5">
-          {account && <>
-            <AccountLogin account={account} onChange={onAccountChange} labels={labels} />
-            <AccountProfile account={account} onChange={onAccountChange} labels={labels} />
-            <AccountEmail account={account} onChange={onAccountChange} labels={labels} />
-          </>}
-          <label className="block text-sm font-semibold text-slate-300">{labels.language}
-            <Select className={SELECT} disabled={saving} value={preferences.language} onChange={(event) => onChange({ ...preferences, language: event.target.value as AppLanguage })}>
-              <LanguageOptions />
-            </Select>
-          </label>
-          <label className="block text-sm font-semibold text-slate-300">{labels.currency}
-            <Select className={SELECT} disabled={saving} value={preferences.currency} onChange={(event) => onChange({ ...preferences, currency: event.target.value })}>
-              <CurrencyOptions language={preferences.language} />
-            </Select>
-          </label>
-          <div>
-            <Button variant="secondary" size="large" className="w-full" disabled={!canExport} aria-describedby="account-export-hint" onClick={onExport}>{labels.exportGigs}</Button>
-            <p className="mt-2 text-xs leading-5 text-slate-400" id="account-export-hint">{canExport ? labels.exportHint : labels.noGigs}</p>
+        {account && <>
+          <Block><AccountProfile account={account} onChange={onAccountChange} labels={labels} /></Block>
+          <Block><AccountLogin account={account} onChange={onAccountChange} labels={labels} /></Block>
+          <Block><AccountEmail account={account} onChange={onAccountChange} labels={labels} /></Block>
+        </>}
+        <Block>
+          <h3 className="type-title mb-4 text-xl">{labels.preferences}</h3>
+          <div className="grid gap-5">
+            <ThemeChoice disabled={saving} value={preferences.theme} onChange={(theme) => onChange({ ...preferences, theme })} labels={labels} />
+            <div className="grid grid-cols-2 gap-2.5">
+              <LabelledSelect label={labels.language} disabled={saving} value={preferences.language} onChange={(event) => onChange({ ...preferences, language: event.target.value as AppLanguage })}><LanguageOptions /></LabelledSelect>
+              <LabelledSelect label={labels.currency} disabled={saving} value={preferences.currency} onChange={(event) => onChange({ ...preferences, currency: event.target.value })}><CurrencyOptions language={preferences.language} /></LabelledSelect>
+            </div>
           </div>
-          <p className={`min-h-5 text-sm ${status?.error ? "text-rose-200" : "text-indigo-200"}`} role="status">{status?.message}</p>
+          <p className={`mt-3 min-h-6 font-bold ${status?.error ? "text-danger" : ""}`} role="status">{status?.message}</p>
+        </Block>
+        <Block>
+          <h3 className="type-title text-xl">{labels.yourGigs}</h3>
+          <p className="mb-4 mt-2 leading-snug" id="account-export-hint">{canExport ? labels.exportHint : labels.noGigs}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <ButtonLink variant="secondary" size="small" href="/dashboard/import" onClick={onClose}>{labels.importGigs}</ButtonLink>
+            <Button variant="secondary" size="small" disabled={!canExport} aria-describedby="account-export-hint" onClick={onExport}>{labels.exportGigs}</Button>
+          </div>
+        </Block>
+        <div className="px-5 py-6 sm:px-7">
+          <form action="/api/auth/logout" method="post"><Button variant="secondary" size="large" className="w-full" type="submit">{labels.logout}</Button></form>
+          {account && <DeleteAccount labels={labels} onDeleted={() => window.location.assign("/login?notice=deleted")} />}
         </div>
-        <form className="mt-auto pt-6" action="/api/auth/logout" method="post">
-          <Button variant="danger" size="large" className="w-full" type="submit">{labels.logout}</Button>
-        </form>
-        {account && <DeleteAccount labels={labels} onDeleted={() => window.location.assign("/login?notice=deleted")} />}
       </div>
     </dialog>
   );

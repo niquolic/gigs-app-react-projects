@@ -1,19 +1,132 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "DM Sans", Arial, sans-serif;
-  --color-ink: #080d19;
-  --color-panel: #111a2b;
-  --color-indigo: #7775ff;
-  --color-gold: #e8bd70;
-}
-
+/*
+ * Two themes, "light" by default. The colours of the tickets change a little with the theme, and the text on them is
+ * always dark. A surface then says what its content looks like: `on-page` for the ground of the page, `on-color` for a
+ * coloured one. Components only use the names of @theme below, so that they fit in both, in both themes.
+ */
 :root {
-  color-scheme: dark;
-  font-family: "DM Sans", Arial, sans-serif;
+  color-scheme: light;
+  --pink: #ff9ec4;
+  --yellow: #ffd633;
+  --sky: #86c5ff;
+  --red: #ff5533;
+  --mint: #9fe3bd;
+  --lavender: #d9c7ff;
+  --grey: #ecebe8;
+  --ink: #17130f;
+  --page: #ffffff;
+  --page-fg: #17130f;
+  --page-soft: #5c554c;
+  --page-action: #17130f;
+  --page-on-action: #ffffff;
+  --field: #ffffff;
+  --on-field: #17130f;
+  --danger: #b3260a;
+  --select-arrow: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%2317130f'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E");
 }
 
-html { scroll-behavior: smooth; }
-body { margin: 0; min-height: 100vh; background: #080d19; color: #f8fafc; font-family: "DM Sans", Arial, sans-serif; }
-button, a { -webkit-tap-highlight-color: transparent; }
-::selection { background: #7775ff66; color: white; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pink: #ff85c8;
+  --yellow: #f2f25a;
+  --sky: #6fd3ff;
+  --red: #ff7a5c;
+  --mint: #7ff0b0;
+  --lavender: #c9b0ff;
+  --grey: #d8d8de;
+  --ink: #14121a;
+  --page: #14121a;
+  --page-fg: #f6f4fa;
+  --page-soft: #b9b4c6;
+  --page-action: #f2f25a;
+  --page-on-action: #14121a;
+  --field: #24212d;
+  --on-field: #f6f4fa;
+  --danger: #ff9a82;
+  --select-arrow: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%23f6f4fa'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-mono: var(--font-sometype), ui-monospace, monospace;
+  --color-pink: var(--pink);
+  --color-yellow: var(--yellow);
+  --color-sky: var(--sky);
+  --color-red: var(--red);
+  --color-mint: var(--mint);
+  --color-lavender: var(--lavender);
+  --color-grey: var(--grey);
+  --color-ink: var(--ink);
+  --color-page: var(--page);
+  --color-band: var(--band);
+  --color-fg: var(--fg);
+  --color-soft: var(--soft);
+  --color-inverse: var(--inverse);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-field: var(--field);
+  --color-on-field: var(--on-field);
+  --color-danger: var(--danger);
+}
+
+@utility on-page {
+  --fg: var(--page-fg);
+  --soft: var(--page-soft);
+  --inverse: var(--page);
+  --action: var(--page-action);
+  --on-action: var(--page-on-action);
+  color: var(--fg);
+}
+
+@utility on-color {
+  --fg: var(--ink);
+  --soft: var(--ink);
+  --inverse: #ffffff;
+  --action: var(--ink);
+  --on-action: #ffffff;
+  color: var(--fg);
+}
+
+/* Wide letters of the titles, tall ones of the artists, and the printed details of a ticket. */
+@utility type-title {
+  font-stretch: 125%;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+@utility type-poster {
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+@utility type-print {
+  font-family: var(--font-sometype), ui-monospace, monospace;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Notches of a ticket, on the line where its stub tears off: at --tear from the left, or from the top. */
+@utility ticket {
+  mask:
+    radial-gradient(circle 10px at var(--tear) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 10px at var(--tear) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+@utility ticket-tall {
+  mask:
+    radial-gradient(circle 10px at 0 var(--tear), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% var(--tear), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply on-page min-h-screen bg-page font-sans font-medium; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  ::selection { background: var(--ink); color: #ffffff; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

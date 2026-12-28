@@ -61,16 +61,16 @@ export default function Combobox<T extends ComboboxOption>({ value, options, onV
         onKeyDown={handleKeyDown}
         onBlur={(event) => { close(); onBlur?.(event); }}
       />
-      {expanded && <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-10 mt-1.5 overflow-hidden rounded-xl border border-white/15 bg-[#18233a] p-1 shadow-xl shadow-black/50">
+      {expanded && <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden border-2 border-fg bg-field text-on-field">
         {matches.map((option, index) => <li
           key={option.key}
           id={`${listId}-${index}`}
           role="option"
           aria-selected={index === active}
-          className={`flex cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-100 ${index === active ? "bg-indigo-400/20" : "hover:bg-white/[0.06]"}`}
+          className={`flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-3 font-semibold ${index === active ? "bg-yellow text-ink" : "hover:bg-yellow hover:text-ink"}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => pick(option)}
-        ><span className="min-w-0 truncate">{option.value}</span>{option.detail && <span className="min-w-0 truncate text-xs text-slate-400">{option.detail}</span>}</li>)}
+        ><span className="min-w-0 truncate">{option.value}</span>{option.detail && <span className="type-print min-w-0 truncate text-sm">{option.detail}</span>}</li>)}
       </ul>}
     </>
   );

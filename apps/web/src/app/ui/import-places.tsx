@@ -5,8 +5,8 @@ import { noPlaces, type Places } from "../../lib/gig-import";
 import type { Messages } from "../../lib/messages";
 import { normalize } from "../../lib/text";
 import Button from "./button";
-import { BOX, BOX_OK, FOCUS } from "./field";
-import Panel from "./panel";
+import { BOX_OK, INPUT as BOX, LABEL } from "./field";
+import Section from "./section";
 import SharedCombobox, { type SharedOption } from "./shared-combobox";
 
 type ImportPlacesProps = {
@@ -17,7 +17,7 @@ type ImportPlacesProps = {
   labels: Messages;
 };
 
-const INPUT = `${BOX} ${BOX_OK} ${FOCUS} block h-11 px-3 sm:text-sm`;
+const INPUT = `${BOX} ${BOX_OK}`;
 const NO_NAMES: SharedOption[] = [];
 
 /** Asks once for the city of each venue and the country of each city, instead of once per gig. */
@@ -53,26 +53,26 @@ export default function ImportPlaces({ venues, cities, onComplete, labels }: Imp
   };
   const group = (title: string, names: string[], controls: (name: string) => React.ReactNode) => names.length > 0 && (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-slate-200">{title} ({names.length})</legend>
-      <ul className="space-y-2">
-        {names.map((name) => <li className="flex flex-col gap-2 border-t border-white/10 pt-2 sm:flex-row sm:items-center" key={name}><span className="min-w-0 flex-1 truncate text-sm text-white">{name}</span><span className="flex min-w-0 gap-2 sm:flex-[2]">{controls(name)}</span></li>)}
+      <legend className={`mb-2 ${LABEL}`}>{title} ({names.length})</legend>
+      <ul className="space-y-2.5">
+        {names.map((name) => <li className="flex flex-col gap-2 border-t-2 pt-2.5 sm:flex-row sm:items-center" key={name}><span className="min-w-0 flex-1 truncate font-semibold">{name}</span><span className="flex min-w-0 gap-2 sm:flex-[2]">{controls(name)}</span></li>)}
       </ul>
     </fieldset>
   );
 
   return (
-    <Panel title={labels.placesTitle}>
+    <Section tone="pink" title={labels.placesTitle}>
       <form onSubmit={submit}>
-        <p className="-mt-2 mb-4 text-sm text-slate-400">{labels.placesHint}</p>
-        <label className="mb-5 block max-w-sm text-sm font-semibold text-slate-300">{labels.sameCountry}
-          <span className="relative mt-2 block"><SharedCombobox className={INPUT} placeholder={labels.countryPlaceholder} maxOptions={3} kind="countries" own={NO_NAMES} value={everywhere} onValueChange={setEverywhere} onPick={(option) => setEverywhere(option.value)} /></span>
+        <p className="mb-5 leading-snug">{labels.placesHint}</p>
+        <label className={`mb-6 block max-w-sm ${LABEL}`}>{labels.sameCountry}
+          <span className="relative mt-1.5 block"><SharedCombobox className={INPUT} placeholder={labels.countryPlaceholder} maxOptions={3} kind="countries" own={NO_NAMES} value={everywhere} onValueChange={setEverywhere} onPick={(option) => setEverywhere(option.value)} /></span>
         </label>
         <div className="space-y-6">
           {group(labels.citiesWithoutCountry, cities, (city) => input("countries", city, cityCountries, setCityCountries))}
           {group(labels.venuesWithoutCity, venues, (venue) => <>{input("cities", venue, venueCities, setVenueCities)}{input("countries", venue, venueCountries, setVenueCountries)}</>)}
         </div>
-        <Button className="mt-5 w-full sm:w-auto" size="medium" type="submit">{labels.applyPlaces}</Button>
+        <Button className="mt-5 w-full sm:w-auto" size="large" type="submit">{labels.applyPlaces}</Button>
       </form>
-    </Panel>
+    </Section>
   );
 }

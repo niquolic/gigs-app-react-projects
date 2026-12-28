@@ -12,8 +12,10 @@ import Alert from "./alert";
 import type { AttendedConcert } from "./attendance-button";
 import Button from "./button";
 import Dialog from "./dialog";
-import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS } from "./field";
-import StarInput from "./star-input";
+import Field, { BOX, BOX_ERROR, BOX_OK, FOCUS, INPUT } from "./field";
+import GigPreview from "./gig-preview";
+import Icon from "./line-icon";
+import RatingInput from "./rating-input";
 import SharedCombobox, { nameOption, venueOption, type SharedOption } from "./shared-combobox";
 
 type FieldName = "bands" | "venue" | "city" | "country" | "date" | "price";
@@ -27,12 +29,13 @@ type GigEditorProps = {
   language: AppLanguage;
   currency: string;
   onSave: (values: GigValues) => Promise<void>;
+  /** Only for a gig that is already saved. */
+  onDelete?: () => void;
   onClose: () => void;
   labels: Messages;
 };
 
 const FIELD_ORDER: FieldName[] = ["bands", "venue", "city", "country", "date", "price"];
-const INPUT = `${BOX} ${FOCUS} block h-12 px-4`;
 
 const splitBands = (value: string) => bandSplitter([])(value).bands;
 
@@ -54,7 +57,7 @@ function rank(options: SharedOption[]) {
   return [...seen.values()].sort((a, b) => b.count - a.count).map((entry) => entry.option);
 }
 
-export default function GigEditor({ gig, copied, gigs, language, currency, onSave, onClose, labels }: GigEditorProps) {
+export default function GigEditor({ gig, copied, gigs, language, currency, onSave, onDelete, onClose, labels }: GigEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bandInputRef = useRef<HTMLInputElement>(null);
   const [initial] = useState<Draft>(() => {
@@ -161,13 +164,13 @@ export default function GigEditor({ gig, copied, gigs, language, currency, onSav
   const inputClass = (field: FieldName) => `${INPUT} ${errors[field] ? BOX_ERROR : BOX_OK}`;
 
   return (
-    <Dialog dialogRef={dialogRef} title={gig ? labels.editGig : labels.add} eyebrow={labels.greeting} closeLabel={labels.close} onRequestClose={requestClose} onClose={onClose}>
+    <Dialog dialogRef={dialogRef} title={gig ? labels.editGig : labels.add} closeLabel={labels.close} onRequestClose={requestClose} onClose={onClose} aside={<GigPreview gig={{ ...draft, bands: draft.bands.length || !draft.bandInput.trim() ? draft.bands : [draft.bandInput.trim()], price: parsePrice(draft.price), rating: upcoming ? null : draft.rating }} language={language} currency={currency} labels={labels} />}>
       <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-1 sm:px-7">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-1 sm:px-8">
           <Field id="gig-bands" label={labels.artists} error={errors.bands} hint={labels.artistsHint}>
-            <div className={`${BOX} flex min-h-12 cursor-text flex-wrap items-center gap-1.5 px-2 py-1.5 focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-400/15 ${errors.bands ? BOX_ERROR : BOX_OK}`} onClick={(event) => { if (event.target === event.currentTarget) bandInputRef.current?.focus(); }}>
-              {draft.bands.map((band) => <span className="inline-flex max-w-full items-center rounded-lg bg-indigo-400/20 pl-2.5 text-sm font-medium text-indigo-100" key={band}><span className="truncate">{band}</span><button className="grid size-8 shrink-0 place-items-center rounded-lg text-base text-indigo-200 transition hover:text-white" type="button" aria-label={`${labels.removeArtist} ${band}`} onClick={() => { update({ bands: draft.bands.filter((item) => item !== band) }); bandInputRef.current?.focus(); }}>×</button></span>)}
-              <SharedCombobox {...fieldProps("bands", true)} ref={bandInputRef} className="h-8 min-w-32 flex-1 bg-transparent px-2 text-white outline-none placeholder:text-slate-500" enterKeyHint="enter" placeholder={draft.bands.length ? "" : labels.artistsPlaceholder} value={draft.bandInput} kind="artists" own={suggestions.bands} excluded={draft.bands.map(normalize)} onValueChange={handleBandInput} onPick={(option) => update({ bands: [...draft.bands, option.value], bandInput: "" })} onKeyDown={handleBandKeyDown} />
+            <div className={`${BOX} flex min-h-13 cursor-text flex-wrap items-center gap-1.5 px-1.5 py-1 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-fg ${errors.bands ? BOX_ERROR : BOX_OK}`} onClick={(event) => { if (event.target === event.currentTarget) bandInputRef.current?.focus(); }}>
+              {draft.bands.map((band) => <span className="inline-flex max-w-full items-center bg-action pl-3 text-on-action" key={band}><span className="truncate">{band}</span><button className="grid size-9 shrink-0 cursor-pointer place-items-center focus-visible:-outline-offset-3" type="button" aria-label={`${labels.removeArtist} ${band}`} onClick={() => { update({ bands: draft.bands.filter((item) => item !== band) }); bandInputRef.current?.focus(); }}><Icon name="close" className="size-3.5" /></button></span>)}
+              <SharedCombobox {...fieldProps("bands", true)} ref={bandInputRef} className="h-9 min-w-32 flex-1 bg-transparent px-2 outline-none placeholder:font-medium placeholder:text-on-field/65" enterKeyHint="enter" placeholder={draft.bands.length ? "" : labels.artistsPlaceholder} value={draft.bandInput} kind="artists" own={suggestions.bands} excluded={draft.bands.map(normalize)} onValueChange={handleBandInput} onPick={(option) => update({ bands: [...draft.bands, option.value], bandInput: "" })} onKeyDown={handleBandKeyDown} />
             </div>
           </Field>
 
@@ -185,29 +188,30 @@ export default function GigEditor({ gig, copied, gigs, language, currency, onSav
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
-            <Field id="gig-date" label={labels.date} error={errors.date} action={<span className="flex gap-1">
-              {([[labels.yesterday, -1], [labels.today, 0]] as const).map(([label, offset]) => <Button variant="chip" className="-my-1 px-2 py-1" key={offset} onClick={() => update({ date: isoDay(offset) })}>{label}</Button>)}
+            <Field id="gig-date" label={labels.date} error={errors.date} action={<span className="flex gap-3">
+              {([[labels.yesterday, -1], [labels.today, 0]] as const).map(([label, offset]) => <Button variant="chip" className="-my-2 py-2" key={offset} onClick={() => update({ date: isoDay(offset) })}>{label}</Button>)}
             </span>}>
               <input {...fieldProps("date")} className={`${inputClass("date")} appearance-none text-left`} type="date" value={draft.date} onChange={(event) => update({ date: event.target.value })} />
             </Field>
             <Field id="gig-price" label={labels.price} error={errors.price} hint={labels.priceHint}>
               <input {...fieldProps("price", true)} className={`${inputClass("price")} pr-14`} type="text" inputMode="decimal" autoComplete="off" placeholder="0" value={draft.price} onChange={(event) => update({ price: event.target.value })} />
-              <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-slate-400" aria-hidden="true">{currencySymbol}</span>
+              <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-bold text-on-field" aria-hidden="true">{currencySymbol}</span>
             </Field>
           </div>
 
-          {upcoming ? <p className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-slate-400">{labels.afterGig}</p> : <>
-            <StarInput value={draft.rating} onChange={(rating) => update({ rating })} language={language} labels={labels} />
+          {upcoming ? <p className="border-2 border-dashed px-4 py-3">{labels.afterGig}</p> : <>
+            <RatingInput value={draft.rating} onChange={(rating) => update({ rating })} language={language} labels={labels} />
             <Field id="gig-review" label={labels.review}>
-              <textarea id="gig-review" className={`${BOX} ${BOX_OK} ${FOCUS} block min-h-24 resize-y px-4 py-3`} maxLength={2000} placeholder={labels.reviewPlaceholder} value={draft.review} onChange={(event) => update({ review: event.target.value })} />
+              <textarea id="gig-review" className={`${BOX} ${BOX_OK} ${FOCUS} block min-h-26 resize-y px-3.5 py-3`} maxLength={2000} placeholder={labels.reviewPlaceholder} value={draft.review} onChange={(event) => update({ review: event.target.value })} />
             </Field>
           </>}
         </div>
 
-        <footer className="border-t border-white/10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-7 sm:pb-5">
+        <footer className="border-t-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 sm:pb-6">
           {saveError && <Alert className="mb-3">{saveError}</Alert>}
-          <div className="flex justify-end gap-3">
-            <Button variant="secondary" size="large" disabled={saving} onClick={requestClose}>{labels.cancel}</Button>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {onDelete && <Button variant="link" className="min-h-11 max-sm:w-full max-sm:order-last sm:mr-auto" disabled={saving} onClick={onDelete}>{labels.delete}</Button>}
+            <Button variant="secondary" size="large" className={onDelete ? "" : "sm:ml-auto"} disabled={saving} onClick={requestClose}>{labels.cancel}</Button>
             <Button size="large" className="flex-1 sm:flex-none" type="submit" disabled={saving}>{saving ? labels.savingGig : gig ? labels.update : labels.create}</Button>
           </div>
         </footer>

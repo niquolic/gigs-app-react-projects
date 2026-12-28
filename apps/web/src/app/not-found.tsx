@@ -6,5 +6,5 @@ export const generateMetadata = translatedMetadata((t) => ({ title: t.notFoundTi
 
 export default async function NotFound() {
   const language = await requestLanguage();
-  return <CenteredPage language={language}><NotFoundCard language={language} home="/" /></CenteredPage>;
+  return <CenteredPage language={language} band="pink"><NotFoundCard language={language} home="/" /></CenteredPage>;
 }

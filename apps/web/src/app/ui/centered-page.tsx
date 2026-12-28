@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
+import { BANDS, type Band } from "../../lib/tones";
 import LanguageSwitch from "./language-switch";
-import Logo from "./logo";
+import VisitorHeader from "./visitor-header";
 
-/** Page made of a single card, under the logo. */
-export default function CenteredPage({ language, children }: { language: AppLanguage; children: ReactNode }) {
+/** Page made of a single ticket, on a coloured ground. */
+export default function CenteredPage({ language, band, children }: { language: AppLanguage; band: Band; children: ReactNode }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-ink px-5 py-12 text-slate-100">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-between"><Logo href="/" dot /><LanguageSwitch language={language} /></div>
-        {children}
-      </div>
-    </main>
+    <div className={`on-color flex min-h-screen flex-col bg-band ${BANDS[band]}`}>
+      <VisitorHeader><LanguageSwitch language={language} /></VisitorHeader>
+      <main className="mx-auto w-full max-w-xl flex-1 content-center px-4.5 pb-20 pt-8">{children}</main>
+    </div>
   );
 }

@@ -1,8 +1,9 @@
 import { createGigsApi } from "@gigs/shared/api/create-gigs-api";
-import type { GigStats } from "@gigs/shared/api/contracts";
+import type { GigStats, UserPreferences } from "@gigs/shared/api/contracts";
 import type { BandStat, CountryStat, Gig as SharedGig } from "@gigs/shared/types/gig";
 import type { ImportedGig } from "./gig-import";
 import { request, send } from "./request";
+import type { Theme } from "./theme";
 
 /** The rating (0.5 to 5) and the review are optional, and only known by the web app for now. */
 export type Gig = SharedGig & { rating?: number | null; review?: string | null };
@@ -27,6 +28,8 @@ export type VenueSuggestion = { name: string; city: string; country: string };
 export type KnownPlaces = { venues: VenueSuggestion[]; countries: Record<string, string> };
 export type NameKind = "artists" | "cities" | "countries";
 export type SuggestionKind = NameKind | "venues";
+/** The theme is only known by the web app: the mobile one does not send it, and the backend then keeps it. */
+export type Preferences = UserPreferences & { theme: Theme };
 export type WebGigStats = GigStats & { totalNumberOfBands?: number };
 
 /** Gig as the other users see it. */
@@ -74,6 +77,8 @@ export const api = {
   getCountryRanking: (page = 0) => request<Page<CountryStat>>(`/getCountryRankingOfUser?page=${page}`),
   getVenueStats: (page = 0) => request<Page<VenueStat>>(`/getVenueStatsOfUser?page=${page}`),
   getYearStats: (page = 0) => request<Page<YearStat>>(`/getYearStatsOfUser?page=${page}`),
+  getPreferences: () => request<Preferences>("/user/preferences"),
+  updatePreferences: (preferences: Preferences) => send<Preferences>("PUT", "/user/preferences", preferences),
   getGigStats: () => request<WebGigStats>("/getGigStats"),
   suggestNames: (kind: NameKind, text: string, signal?: AbortSignal) => request<string[]>(`/suggestions/${kind}?q=${encodeURIComponent(text)}`, { signal }),
   suggestVenues: (text: string, signal?: AbortSignal) => request<VenueSuggestion[]>(`/suggestions/venues?q=${encodeURIComponent(text)}`, { signal }),

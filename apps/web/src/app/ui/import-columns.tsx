@@ -1,9 +1,8 @@
 import { IMPORT_FIELDS, type Columns, type Table } from "../../lib/gig-import";
 import type { Messages } from "../../lib/messages";
 import { fieldLabel } from "./import-row";
-import { ACCOUNT_BOX, ACCOUNT_LABEL } from "./labelled-input";
-import Panel from "./panel";
-import Select from "./select";
+import Section from "./section";
+import { LabelledSelect } from "./select";
 
 type ImportColumnsProps = {
   tables: Table[];
@@ -28,21 +27,17 @@ export default function ImportColumns({ tables, sheet, onSheetChange, columns, o
   };
 
   return (
-    <Panel title={labels.columnsTitle}>
-      <p className="-mt-2 mb-4 text-sm text-slate-400">{labels.columnsHint}</p>
+    <Section title={labels.columnsTitle}>
+      <p className="mb-5 leading-snug">{labels.columnsHint}</p>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {tables.length > 1 && <label className={`${ACCOUNT_LABEL} col-span-2 lg:col-span-4`}>{labels.sheet}
-          <Select className={ACCOUNT_BOX} value={sheet} onChange={(event) => onSheetChange(Number(event.target.value))}>
-            {tables.map(({ name }, index) => <option key={index} value={index}>{name}</option>)}
-          </Select>
-        </label>}
-        {IMPORT_FIELDS.map((field) => <label className={`${ACCOUNT_LABEL} min-w-0`} key={field}>{fieldLabel(field, labels)}
-          <Select className={ACCOUNT_BOX} value={columns[field] ?? ""} onChange={(event) => onColumnsChange({ ...columns, [field]: event.target.value === "" ? null : Number(event.target.value) })}>
-            <option value="">{labels.noColumn}</option>
-            {headers.map((header, column) => <option key={column} value={column}>{describe(header, column)}</option>)}
-          </Select>
-        </label>)}
+        {tables.length > 1 && <LabelledSelect className="col-span-2 lg:col-span-4" label={labels.sheet} value={sheet} onChange={(event) => onSheetChange(Number(event.target.value))}>
+          {tables.map(({ name }, index) => <option key={index} value={index}>{name}</option>)}
+        </LabelledSelect>}
+        {IMPORT_FIELDS.map((field) => <LabelledSelect key={field} label={fieldLabel(field, labels)} value={columns[field] ?? ""} onChange={(event) => onColumnsChange({ ...columns, [field]: event.target.value === "" ? null : Number(event.target.value) })}>
+          <option value="">{labels.noColumn}</option>
+          {headers.map((header, column) => <option key={column} value={column}>{describe(header, column)}</option>)}
+        </LabelledSelect>)}
       </div>
-    </Panel>
+    </Section>
   );
 }

@@ -24,6 +24,6 @@ describe("format", () => {
   it("writes ratings and places", () => {
     expect(formatRating(4.5, "fr")).toBe("4,5");
     expect(formatPlace({ venue: "Olympia", city: "" })).toBe("Olympia");
-    expect(formatPlace({ venue: "Olympia", city: "Paris" })).toBe("Olympia · Paris");
+    expect(formatPlace({ venue: "Olympia", city: "Paris" })).toBe("Olympia, Paris");
   });
 });

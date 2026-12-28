@@ -29,11 +29,12 @@ export default function DeleteAccount({ labels, onDeleted }: { labels: Messages;
     onDeleted();
   }
 
-  if (!open) return <Button variant="link" className="w-full p-3" onClick={() => setOpen(true)}>{labels.deleteAccount}</Button>;
+  if (!open) return <Button variant="link" className="mt-3 min-h-11 w-full" onClick={() => setOpen(true)}>{labels.deleteAccount}</Button>;
 
   return (
-    <form className="mt-4 space-y-4 rounded-xl border border-rose-400/25 p-4" onSubmit={submit}>
-      <p className="text-sm leading-6 text-rose-100">{labels.deleteAccountWarning}</p>
+    <form className="mt-5 space-y-4 border-2 p-5" onSubmit={submit}>
+      <h3 className="type-title text-xl">{labels.deleteAccount}</h3>
+      <p className="leading-snug">{labels.deleteAccountWarning}</p>
       <LabelledInput label={labels.currentPassword} type="password" required autoComplete="current-password" value={password} onValueChange={setPassword} />
       {error && <Alert>{error}</Alert>}
       <div className="flex gap-2">

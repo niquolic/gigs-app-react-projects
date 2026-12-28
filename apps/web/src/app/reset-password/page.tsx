@@ -8,5 +8,5 @@ export const generateMetadata = translatedMetadata((t) => ({ title: t.resetTitle
 export default async function ResetPassword() {
   const language = await requestLanguage();
   const t = messages[language];
-  return <LinkPage language={language} title={t.resetTitle} text={t.resetText}><ResetPasswordForm language={language} /></LinkPage>;
+  return <LinkPage language={language} band="sky" title={t.resetTitle} text={t.resetText}><ResetPasswordForm language={language} /></LinkPage>;
 }

@@ -1,18 +1,21 @@
 "use client";
 
-import { useCallback } from "react";
+import { Fragment, useCallback } from "react";
 import Link from "next/link";
 import { api } from "../../../../lib/api";
-import { sameConcert, venuePath } from "../../../../lib/community";
+import { artistPath, sameConcert, venuePath } from "../../../../lib/community";
 import { formatGigDate, formatPlace, formatRating, isUpcoming } from "../../../../lib/format";
 import { useLoaded } from "../../../../lib/use-loaded";
 import AttendanceButton from "../../../ui/attendance-button";
+import AttendeeTicket from "../../../ui/attendee-ticket";
+import Container from "../../../ui/container";
+import FeatureTicket from "../../../ui/feature-ticket";
 import GigRow from "../../../ui/gig-row";
 import LoadStatus from "../../../ui/load-status";
-import MemberRow from "../../../ui/member-row";
-import Panel, { PageTitle } from "../../../ui/panel";
+import PageHeader from "../../../ui/page-header";
+import PosterName from "../../../ui/poster-name";
 import PrivateProfileNotice from "../../../ui/private-profile-notice";
-import Stars from "../../../ui/stars";
+import Section from "../../../ui/section";
 import { useDashboard } from "../../dashboard-shell";
 
 export default function ConcertView({ date, venue, city }: { date: string; venue: string; city: string }) {
@@ -27,27 +30,34 @@ export default function ConcertView({ date, venue, city }: { date: string; venue
   // The summary counts the user when their own profile is public.
   const average = data.summary?.averageRating ?? null;
 
+  const [headliner = "", ...others] = concert?.bands ?? [];
+  const members = data.summary?.members ?? 0;
+
   return (
     <>
-      <PageTitle title={concert ? concert.bands.join(" · ") : formatPlace({ venue, city })} action={concert && !mine.length && <AttendanceButton concert={concert} size="medium" />} />
-      <p className="-mt-3 mb-5 text-sm leading-6 text-slate-300">
-        {formatGigDate(date, language, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-        {" · "}<Link className="font-semibold text-indigo-300 transition hover:text-white hover:underline" href={venuePath({ venue, city })}>{formatPlace(concert ?? { venue, city })}</Link>
-        {concert?.country && `, ${concert.country}`}
-      </p>
-      <PrivateProfileNotice className="mb-4 sm:mb-5" />
-      <div className="grid gap-4 sm:gap-5">
-        {mine.length > 0 && <Panel title={t.yourGig}><div className="-mt-2 [&>article:first-child]:border-t-0">{mine.map((gig) => <GigRow key={gig.id} gig={gig} />)}</div></Panel>}
-        <Panel title={upcoming ? t.whoGoesTitle : t.whoWasThereTitle} action={!upcoming && average !== null && <span className="text-sm text-slate-400"><strong className="text-lg font-bold text-white">{formatRating(average, language)}</strong> ★ {t.average}</span>}>
-          {data.attendees.length === 0 ? <p className="text-sm leading-6 text-slate-400">{t.noAttendee}</p> : (
-            <ul>{data.attendees.map(({ login, followed, rating, review }) => (
-              <MemberRow key={login} login={login} detail={followed && t.followedMember} action={!upcoming && rating !== null && <Stars rating={rating} language={language} labels={t} />}>
-                {review && <p className="mt-2 whitespace-pre-line break-words pl-12 text-sm leading-6 text-slate-300">{review}</p>}
-              </MemberRow>
-            ))}</ul>
+      <PageHeader overlap title={<span className="sr-only">{concert ? concert.bands.join(", ") : formatPlace({ venue, city })}</span>}>
+        <FeatureTicket tone="sky" stub={<>
+          <div>
+            {!upcoming && average !== null && <p><strong className="type-title block text-5xl">{formatRating(average, language)}</strong> {t.average}</p>}
+            {members > 0 && <p className="type-print mt-2 text-sm">{members} {members === 1 ? t.memberCountOne : t.memberCount}</p>}
+          </div>
+          {concert && <AttendanceButton concert={concert} size="large" />}
+        </>}>
+          <p className="type-print">{formatGigDate(date, language, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+          <PosterName as="p" max={13} name={headliner || formatPlace({ venue, city })}>{headliner && <Link className="hover:underline" href={artistPath(headliner)}>{headliner}</Link>}</PosterName>
+          {others.length > 0 && <p className="type-poster wrap-break-word text-3xl">+ {others.map((band, index) => <Fragment key={band}>{index > 0 && ", "}<Link className="hover:underline" href={artistPath(band)}>{band}</Link></Fragment>)}</p>}
+          <p className="type-print"><Link className="font-bold underline underline-offset-4 hover:decoration-3" href={venuePath({ venue, city })}>{formatPlace(concert ?? { venue, city })}</Link>{concert?.country && `, ${concert.country}`}</p>
+        </FeatureTicket>
+      </PageHeader>
+      <Container className="grid gap-12 pt-7">
+        <PrivateProfileNotice />
+        {mine.length > 0 && <Section title={t.yourGig}><div className="grid gap-2.5">{mine.map((gig) => <GigRow key={gig.id} gig={gig} />)}</div></Section>}
+        <Section title={upcoming ? t.whoGoes : t.whoWasThere}>
+          {data.attendees.length === 0 ? <p className="text-lg">{t.noAttendee}</p> : (
+            <ul className="grid gap-2.5">{data.attendees.map((attendee) => <AttendeeTicket key={attendee.login} attendee={upcoming ? { ...attendee, rating: null } : attendee} language={language} labels={t} />)}</ul>
           )}
-        </Panel>
-      </div>
+        </Section>
+      </Container>
     </>
   );
 }

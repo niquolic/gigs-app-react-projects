@@ -47,7 +47,7 @@ it("completes all the gigs of a city with one answer, then imports", async () =>
   fireEvent.click(screen.getByRole("button", { name: t.applyPlaces }));
   expect(row("Phoenix").textContent).toContain("France");
   fireEvent.click(importButton());
-  await screen.findByText(`${t.imported} (2)`);
+  await screen.findByRole("heading", { name: `${t.imported} (2)` });
   expect(screen.getByText(`${t.notImported} (2)`)).toBeTruthy();
   const saved = calls.find(({ route }) => route === "POST /gigs/import")!.body as { gigs: { bands: string[] }[] };
   expect(saved.gigs.map(({ bands }) => bands[0])).toEqual(["Gojira", "Phoenix"]);

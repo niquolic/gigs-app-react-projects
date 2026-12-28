@@ -1,8 +1,12 @@
 import type { SelectHTMLAttributes } from "react";
+import { BOX_OK, INPUT, LABEL } from "./field";
 
-const ARROW = `bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%2394a3b8'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E")] bg-[position:right_.75rem_center] bg-no-repeat`;
-
-/** Native select with our own arrow: the browser's one sticks to the right edge. The caller gives the box style, without right padding. */
+/** Native list with our own arrow: the browser's one sticks to the right edge. */
 export default function Select({ className = "", ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`cursor-pointer appearance-none truncate disabled:cursor-wait disabled:opacity-60 ${ARROW} ${className} pr-8`} />;
+  return <select {...props} className={`${INPUT} ${BOX_OK} cursor-pointer appearance-none truncate bg-(image:--select-arrow) bg-[position:right_.75rem_center] bg-no-repeat pr-9! disabled:cursor-wait disabled:opacity-60 ${className}`} />;
+}
+
+/** The same, under its name. */
+export function LabelledSelect({ label, className = "", ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
+  return <label className={`block min-w-0 ${LABEL} ${className}`}>{label}<Select {...props} className="mt-1.5" /></label>;
 }

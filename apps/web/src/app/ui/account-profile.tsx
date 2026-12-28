@@ -34,20 +34,20 @@ export default function AccountProfile({ account, onChange, labels }: AccountPro
 
   return (
     <section>
-      <h3 className="mb-3 text-sm font-semibold text-slate-300">{labels.publicProfile}</h3>
+      <h3 className="type-title mb-3 text-xl">{labels.publicProfile}</h3>
       <Checkbox label={labels.publicProfileOn} checked={profile.isPublic} disabled={busy || !(account.loginShareable || profile.isPublic)} onCheckedChange={(isPublic) => void save({ isPublic })} />
-      <p className="mt-2 text-xs leading-5 text-slate-400">{account.loginShareable ? labels.publicProfileHint : labels.loginNotShareable}</p>
-      {profile.isPublic && <div className="mt-3 space-y-3">
+      <p className="mt-1 leading-snug">{account.loginShareable ? labels.publicProfileHint : labels.loginNotShareable}</p>
+      {profile.isPublic && <div className="mt-2 space-y-2">
         <Checkbox label={labels.showReviews} checked={profile.showReviews} disabled={busy} onCheckedChange={(showReviews) => void save({ showReviews })} />
         <Checkbox label={labels.showUpcoming} checked={profile.showUpcoming} disabled={busy} onCheckedChange={(showUpcoming) => void save({ showUpcoming })} />
-        <p className="break-all rounded-xl border border-white/10 bg-[#0d1423] px-3 py-2.5 text-xs text-slate-200"><span className="sr-only">{labels.profileLink} : </span>{window.location.host}{path}</p>
-        <div className="flex gap-2">
+        <p className="type-print break-all border-2 border-dashed px-3 py-2.5 text-sm"><span className="sr-only">{labels.profileLink} : </span>{window.location.host}{path}</p>
+        <div className="flex gap-2.5 pt-1">
           <Button size="small" className="flex-1" onClick={() => void copy()}>{labels.copyLink}</Button>
           <ButtonLink variant="secondary" size="small" href={path} target="_blank">{labels.openProfile}</ButtonLink>
         </div>
       </div>}
       {error && <Alert className="mt-3">{error}</Alert>}
-      <p className="mt-2 text-xs text-indigo-200" role="status">{copied && labels.linkCopied}</p>
+      <p className="mt-2 font-bold" role="status">{copied && labels.linkCopied}</p>
     </section>
   );
 }

@@ -8,5 +8,5 @@ export const generateMetadata = translatedMetadata((t) => ({ title: t.confirmEma
 export default async function ConfirmEmail() {
   const language = await requestLanguage();
   const t = messages[language];
-  return <LinkPage language={language} title={t.confirmEmailTitle} text={t.confirmEmailText}><ConfirmEmailButton language={language} /></LinkPage>;
+  return <LinkPage language={language} band="mint" title={t.confirmEmailTitle} text={t.confirmEmailText}><ConfirmEmailButton language={language} /></LinkPage>;
 }
