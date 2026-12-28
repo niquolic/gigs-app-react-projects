@@ -98,3 +98,25 @@ Dès que tu encaisses, tu deviens un vendeur professionnel. Les points marqués 
   - les libellés « Résilier mon abonnement » et « Renoncer à mon abonnement (14 jours) », qui remplacent les formules proposées par la loi.
 - [ ] Reconstruire et redéployer le site, puis vérifier qu'il ne reste aucun « à compléter ».
 - [ ] Passer Stripe en réel **[back]**, partie 9.
+
+## 7. Installer les vérifications automatiques (dès maintenant)
+
+Les vérifications automatiques et Dependabot sont prêts, mais je ne peux pas écrire dans `.github` à distance. Les fichiers attendent dans `gigs-app-v2/ci-a-installer`.
+
+- [ ] Les copier, depuis le dossier `gigs-app-v2` :
+
+  ```bash
+  cp -R ci-a-installer/front/. gigs-app-react-native/.github/
+  ```
+
+- [ ] Quand les deux dépôts sont faits, supprimer `ci-a-installer`.
+- [ ] Commiter et pousser sur `main`, puis ouvrir l'onglet **Actions** du dépôt sur GitHub : tout doit être vert.
+- [ ] Sur GitHub, dans **Settings > Advanced Security**, activer **Dependabot alerts** et **Dependabot security updates**.
+- [ ] Facultatif, après un premier passage vert : une règle qui interdit de modifier `main` si une vérification échoue.
+
+Aucun secret n'est à ajouter, et rien n'est mis en ligne automatiquement.
+
+## 8. Plus tard
+
+- [ ] **Node 22** n'est plus maintenu après le 30 avril 2027. Changer de version en même temps dans `apps/web/Dockerfile`, les vérifications automatiques et `package.json`.
+- [ ] **App mobile**, avant de la reprendre : elle demande Expo 57 avec des modules d'Expo 58, et ne s'assemble plus. Ses dépendances ont aussi des failles connues, dont une critique. Le site en ligne n'est pas touché.

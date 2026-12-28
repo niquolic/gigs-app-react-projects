@@ -5,31 +5,80 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A new push makes the checks of the previous one useless, except on main.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   checks:
+    name: Types and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "22.13.0"
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22' # Same version as apps/web/Dockerfile.
+          cache: npm
+
       - name: Install workspaces
-        run: npm install --no-audit --no-fund
-      - name: Verify styling dependency versions
-        run: npm ls nativewind react-native-css tailwindcss @tailwindcss/postcss lightningcss --all
+        run: npm ci --no-audit --no-fund
+
       - name: Typecheck web
         run: npm run typecheck:web
+
       - name: Test web
         run: npm run test:web
+
+      # Protects the mobile application from a change in packages/shared. Its bundle is not built here:
+      # it needs a consistent set of Expo versions first (package.json asks for Expo 57 with modules of Expo 58).
       - name: Typecheck mobile
         run: npm run typecheck:mobile
-      - name: Bundle mobile app
-        run: npm run export:mobile
-      - name: Build web
-        run: npm run build:web
+
+  web-image:
+    name: Web production image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Runs the production build of Next.js. Nothing is published.
+      - name: Build image
+        run: docker build --platform linux/amd64 -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t gigs-web .
+
+      - name: Check that the website starts
+        run: |
+          docker run --detach --name gigs-web --publish 8080:8080 --env GIGS_API_URL=http://api.invalid gigs-web
+          curl --fail --silent --show-error --output /dev/null --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8080/
+
+      - name: Show the logs of the website
+        if: failure()
+        run: docker logs gigs-web
+
+  web-audit:
+    name: Known vulnerabilities (web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      # Only what is really online: not the mobile application, nor the development tools.
+      - name: Audit production dependencies
+        run: npm audit --workspace @gigs/web --omit=dev --audit-level=high

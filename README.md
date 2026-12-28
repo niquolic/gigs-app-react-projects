@@ -39,7 +39,7 @@ npm run typecheck:mobile
 npm run build:web
 ```
 
-The pull-request workflow runs both TypeScript checks, the web tests and the production web build. The web tests (Vitest and Testing Library) sit next to the files they check, as `*.test.ts` or `*.test.tsx`. Personal pages and authenticated API responses are not indexed or cached. The browser never receives the JWT: Next.js stores it in an HttpOnly, SameSite cookie and forwards it server-side as a Bearer token.
+The GitHub Actions workflow runs both TypeScript checks and the web tests, builds the production image of the website and starts it, and looks for known vulnerabilities in what the website puts online. Nothing is published. It does not bundle the mobile application. The web tests (Vitest and Testing Library) sit next to the files they check, as `*.test.ts` or `*.test.tsx`. Personal pages and authenticated API responses are not indexed or cached. The browser never receives the JWT: Next.js stores it in an HttpOnly, SameSite cookie and forwards it server-side as a Bearer token.
 
 ## Search engines
 
