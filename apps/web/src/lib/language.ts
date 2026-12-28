@@ -1,8 +1,10 @@
 import type { AppLanguage } from "@gigs/shared/api/contracts";
 
-export const LANGUAGE_COOKIE = "gigs_language";
+export const LANGUAGE_COOKIE = "showmory_language";
 /** Set by the proxy on every page request, so that the pages do not have to work the language out again. */
 export const LANGUAGE_HEADER = "x-gigs-language";
+/** Set by the proxy too: a layout does not know the address of its page. */
+export const PATH_HEADER = "x-gigs-path";
 
 export const isLanguage = (value: unknown): value is AppLanguage => value === "fr" || value === "en";
 

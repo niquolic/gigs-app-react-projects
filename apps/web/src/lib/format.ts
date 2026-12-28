@@ -2,9 +2,10 @@ import type { AppLanguage } from "@gigs/shared/api/contracts";
 
 export const localeOf = (language: AppLanguage) => (language === "fr" ? "fr-FR" : "en-GB");
 
+/** "1,99 £" rather than "1,99 £GB": a member only sees amounts in the currency they chose. */
 export function formatMoney(value: number | string | null | undefined, currency: string, language: AppLanguage) {
   const amount = Number(value ?? 0);
-  return new Intl.NumberFormat(localeOf(language), { style: "currency", currency, maximumFractionDigits: 2 }).format(Number.isFinite(amount) ? amount : 0);
+  return new Intl.NumberFormat(localeOf(language), { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 2 }).format(Number.isFinite(amount) ? amount : 0);
 }
 
 export function formatRating(value: number, language: AppLanguage) {
@@ -14,6 +15,13 @@ export function formatRating(value: number, language: AppLanguage) {
 /** Gig dates have no time: reading them in UTC keeps the same day in every browser time zone. */
 export function formatGigDate(isoDate: string, language: AppLanguage, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat(localeOf(language), { ...options, timeZone: "UTC" }).format(new Date(isoDate));
+}
+
+export const formatPercent = (share: number, language: AppLanguage) => new Intl.NumberFormat(localeOf(language), { style: "percent" }).format(share);
+
+/** A precise moment, in the time zone of the reader, which is written with it. */
+export function formatDateTime(instant: string, language: AppLanguage) {
+  return new Intl.DateTimeFormat(localeOf(language), { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(new Date(instant));
 }
 
 /** Local calendar day, as YYYY-MM-DD, shifted by a number of days. */

@@ -12,6 +12,7 @@ import FirstGigs from "../../ui/first-gigs";
 import GigRow from "../../ui/gig-row";
 import Notice from "../../ui/notice";
 import PageHeader from "../../ui/page-header";
+import PremiumInvite from "../../ui/premium-invite";
 import Section from "../../ui/section";
 import ShareStory from "../../ui/share-story";
 import { useDashboard } from "../dashboard-shell";
@@ -46,7 +47,7 @@ export default function HomeView() {
 
   if (!featured) return <>
     <PageHeader title={t.welcome} subtitle={t.welcomeText}><FirstGigs /></PageHeader>
-    {emailReminder && <Container className="pt-8">{emailReminder}</Container>}
+    <Container className="grid gap-8 pt-8">{emailReminder}<PremiumInvite /></Container>
   </>;
 
   const countdown = next && countdownParts(next.date, language);
@@ -66,6 +67,7 @@ export default function HomeView() {
           { label: t.topBand, value: topBand?.band ?? "–", detail: topBand && `${topBand.count} ${t.times}` },
           { label: t.topVenue, value: topVenue?.venue ?? "–", detail: topVenue && `${topVenue.count} ${t.times}` },
         ]} />}
+        <PremiumInvite />
         {latest.length > 0 && (
           <Section title={t.latestGigs} action={<ButtonLink variant="link" className="min-h-11" href="/dashboard/gigs">{t.seeAll}</ButtonLink>}>
             <div className="grid gap-2.5">{latest.map((gig) => <GigRow gig={gig} key={gig.id} />)}</div>

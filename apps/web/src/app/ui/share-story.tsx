@@ -5,14 +5,23 @@ import { api } from "../../lib/api";
 import { downloadBlob } from "../../lib/download";
 import { isUpcoming } from "../../lib/format";
 import { profilePath } from "../../lib/return-path";
-import { STORY_NAME, storyImage } from "../../lib/story-image";
+import { STORY_NAME, storyImage, type StoryStats } from "../../lib/story-image";
 import { useDashboard } from "../(member)/dashboard-shell";
 import Alert from "./alert";
 import Button from "./button";
 import Dialog from "./dialog";
 
+export type StoryContent = Omit<StoryStats, "profileAddress">;
+
+async function loadAllGigs(): Promise<StoryContent> {
+  const [stats, bands, venues] = await Promise.all([api.getGigStats(), api.getBandStats(0), api.getVenueStats(0)]);
+  return { totalGigs: stats.totalNumberOfGigs, topBands: bands.content, topVenue: venues.content[0] };
+}
+
+type ShareStoryProps = { className?: string; /** What the image shows: all the gigs by default. It must keep the same identity between renders. */ loadContent?: () => Promise<StoryContent> };
+
 /** Button that opens the image of the user's figures. Hidden until there is a gig to talk about. */
-export default function ShareStory({ className = "" }: { className?: string }) {
+export default function ShareStory({ className = "", loadContent = loadAllGigs }: ShareStoryProps) {
   const { gigs, t } = useDashboard();
   const [open, setOpen] = useState(false);
 
@@ -20,7 +29,7 @@ export default function ShareStory({ className = "" }: { className?: string }) {
   return (
     <>
       <Button variant="secondary" size="large" className={className} aria-haspopup="dialog" onClick={() => setOpen(true)}>{t.share}</Button>
-      {open && <StoryDialog onClose={() => setOpen(false)} />}
+      {open && <StoryDialog loadContent={loadContent} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -30,7 +39,7 @@ function canShare(file: File) {
   return window.matchMedia("(pointer: coarse)").matches && Boolean(navigator.canShare?.({ files: [file] }));
 }
 
-function StoryDialog({ onClose }: { onClose: () => void }) {
+function StoryDialog({ loadContent, onClose }: { loadContent: () => Promise<StoryContent>; onClose: () => void }) {
   const { account, t } = useDashboard();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [story, setStory] = useState<{ file: File; url: string } | null>(null);
@@ -41,11 +50,10 @@ function StoryDialog({ onClose }: { onClose: () => void }) {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [stats, bands, venues] = await Promise.all([api.getGigStats(), api.getBandStats(0), api.getVenueStats(0)]);
-      const image = await storyImage({ totalGigs: stats.totalNumberOfGigs, topBands: bands.content, topVenue: venues.content[0], profileAddress }, t);
+      const image = await storyImage({ ...await loadContent(), profileAddress }, t);
       setStory({ file: new File([image], STORY_NAME, { type: image.type }), url: URL.createObjectURL(image) });
     } catch { setError("load"); }
-  }, [profileAddress, t]);
+  }, [loadContent, profileAddress, t]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => () => { if (story) URL.revokeObjectURL(story.url); }, [story]);

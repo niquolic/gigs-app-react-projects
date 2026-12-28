@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
 import { rememberPreference } from "../../lib/preference-cookie";
+import { localizedPath, readAddress } from "../../lib/public-paths";
 import Button from "./button";
 
 const OTHER = {
@@ -22,9 +23,11 @@ export default function LanguageSwitch({ language, className = "" }: { language:
     try {
       await rememberPreference("language", other.language);
       const url = new URL(window.location.href);
-      // "?lang=" would win over the choice. The rest of the address stays: it can hold the token of an email.
-      if (url.searchParams.has("lang")) {
+      // "?lang=" and the address of a public page would win over the choice. The rest stays: it can hold the token of an email.
+      const path = localizedPath(readAddress(url.pathname).path, other.language);
+      if (url.searchParams.has("lang") || path !== url.pathname) {
         url.searchParams.delete("lang");
+        url.pathname = path;
         router.replace(url.pathname + url.search + url.hash, { scroll: false });
       }
       router.refresh();

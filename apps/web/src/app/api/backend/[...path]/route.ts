@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isCrossOrigin } from "@/lib/request-origin";
-import { BACKEND_URL, SESSION_COOKIE } from "@/lib/backend";
+import { BACKEND_URL, SESSION_COOKIE, visitorHeaders } from "@/lib/backend";
 
 const ROUTES: Record<string, string[]> = {
   getGigsByUserId: ["GET"],
@@ -16,6 +16,15 @@ const ROUTES: Record<string, string[]> = {
   getYearStatsOfUser: ["GET"],
   getGigsPerYearOfUser: ["GET"],
   getRatingStatsOfUser: ["GET"],
+  insights: ["GET"],
+  recap: ["GET"],
+  subscription: ["GET"],
+  "subscription/refresh": ["POST"],
+  "subscription/checkout": ["POST"],
+  "subscription/portal": ["POST"],
+  "subscription/cancel": ["POST"],
+  "subscription/resume": ["POST"],
+  "subscription/withdraw": ["POST"],
   "gigs/import": ["POST", "DELETE"],
   "suggestions/places": ["POST"],
   "suggestions/artists": ["GET"],
@@ -68,6 +77,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       method: request.method,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(isPublic ? visitorHeaders(request) : {}),
         ...(request.headers.get("content-type") ? { "Content-Type": request.headers.get("content-type")! } : {}),
         Accept: "application/json",
       },

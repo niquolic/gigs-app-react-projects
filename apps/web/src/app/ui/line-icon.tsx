@@ -3,6 +3,8 @@ const PATHS = {
   close: "M5 5l14 14M19 5L5 19",
   check: "M4 12.5l5.5 5.5L20 6.5",
   pencil: "M4 20l1.2-5L16.5 3.7l3.8 3.8L9 18.8z",
+  chart: "M4.5 20V11M12 20V4M19.5 20v-6",
+  calendar: "M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5",
   upload: "M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19.5h14",
 };
 

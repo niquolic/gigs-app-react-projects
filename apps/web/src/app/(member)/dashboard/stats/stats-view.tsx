@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type RatingStats, type WebGigStats, type YearStat } from "../../../../lib/api";
 import { artistPath, venuePath } from "../../../../lib/community";
 import { formatMoney, formatRating, isUpcoming } from "../../../../lib/format";
+import { TONES } from "../../../../lib/tones";
+import { yearColumns } from "../../../../lib/year-columns";
 import Alert from "../../../ui/alert";
+import ChoiceCard from "../../../ui/choice-card";
 import ColumnChart from "../../../ui/column-chart";
 import Container from "../../../ui/container";
 import Figures from "../../../ui/figures";
@@ -13,7 +16,6 @@ import PageHeader from "../../../ui/page-header";
 import Ranking, { toRanking } from "../../../ui/ranking";
 import Section from "../../../ui/section";
 import ShareStory from "../../../ui/share-story";
-import { yearColumns } from "../../../../lib/year-columns";
 import { useDashboard } from "../../dashboard-shell";
 
 // Defined once, outside the component: a new function would make the ranking reload.
@@ -73,6 +75,12 @@ export default function StatsView() {
           </div>
           <Ranking key={`years-${version}`} title={t.years} load={loadYears} labels={t} />
         </div>
+        <Section title={t.goFurther}>
+          <div className="grid gap-3.5 md:grid-cols-2">
+            <ChoiceCard look={TONES.yellow} icon="calendar" title={t.recapCard} text={t.recapCardText} action={t.seeRecap} href="/dashboard/recap" />
+            <ChoiceCard look={TONES.pink} icon="chart" title={t.insightsTitle} text={t.insightsCardText} action={t.seeInsights} href="/dashboard/insights" />
+          </div>
+        </Section>
       </Container>
     </>
   );

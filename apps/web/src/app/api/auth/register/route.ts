@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isLanguage } from "@/lib/language";
 import { isCrossOrigin } from "@/lib/request-origin";
-import { BACKEND_URL } from "@/lib/backend";
+import { BACKEND_URL, visitorHeaders } from "@/lib/backend";
 
 export async function POST(request: NextRequest) {
   if (isCrossOrigin(request)) {
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     const currency = "currency" in data && typeof data.currency === "string" && /^[A-Z]{3}$/.test(data.currency) ? data.currency : "EUR";
     const upstream = await fetch(`${BACKEND_URL}/register`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/plain" },
+      headers: { "Content-Type": "application/json", Accept: "text/plain", ...visitorHeaders(request) },
       body: JSON.stringify({ login: data.login.trim(), password: data.password, email, language, currency }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),

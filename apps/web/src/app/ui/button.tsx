@@ -9,7 +9,7 @@ const VARIANTS = {
   chip: "text-sm font-bold underline underline-offset-4 hover:decoration-3",
   icon: "size-11 shrink-0 hover:bg-fg hover:text-inverse",
 };
-const SIZES = { none: "", small: "min-h-11 px-4 py-2 leading-tight", large: "min-h-13 px-6 py-2.5 leading-tight" };
+const SIZES = { none: "", small: "min-h-11 px-3 py-2 sm:px-4 leading-tight", large: "min-h-13 px-6 py-2.5 leading-tight" };
 
 type Look = { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES; className?: string };
 

@@ -2,10 +2,16 @@ import { fitText } from "../../lib/fit-text";
 
 export type Figure = { label: string; value: string | number; detail?: string };
 
+type FiguresProps = {
+  items: Figure[];
+  /** Rows of four, for a list too long for one row. */
+  rows?: boolean;
+};
+
 /** Key numbers of a page, side by side. A number stays on one line, a name is cut between two words. */
-export default function Figures({ items }: { items: Figure[] }) {
+export default function Figures({ items, rows = false }: FiguresProps) {
   return (
-    <dl className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-[repeat(auto-fit,minmax(145px,1fr))]">
+    <dl className={`grid grid-cols-2 gap-x-5 gap-y-7 ${rows ? "sm:grid-cols-4" : "sm:grid-cols-[repeat(auto-fit,minmax(145px,1fr))]"}`}>
       {items.map(({ label, value, detail }) => {
         const text = String(value);
         const name = /\p{L}{3}/u.test(text);

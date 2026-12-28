@@ -7,13 +7,15 @@ import DashboardShell from "./dashboard-shell";
 
 const t = messages.fr;
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+const downloadWorkbook = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/xlsx-writer", async (load) => ({ ...await load<object>(), downloadWorkbook }));
 vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/dashboard" }));
 
 const preferences = { language: "fr", currency: "EUR", theme: "light" };
 let replies: Record<string, Reply>;
 
 beforeEach(() => {
-  router.refresh.mockReset();
+  router.refresh.mockReset(); downloadWorkbook.mockReset();
   replies = {
     "GET /getGigsByUserId": { body: [] },
     "GET /user/preferences": { body: preferences },
@@ -54,4 +56,42 @@ it("goes back to the former theme when the choice cannot be saved", async () => 
   await userEvent.click(screen.getByLabelText(t.themeDark));
   await waitFor(() => expect(document.documentElement.dataset.theme).toBe("light"));
   expect((screen.getByLabelText(t.themeLight) as HTMLInputElement).checked).toBe(true);
+});
+
+it.each([["shows", true], ["hides", false]])("%s the link to withdraw when withdrawable is %s", async (_, withdrawable) => {
+  replies["GET /subscription"] = { body: { available: true, premium: true, offers: [], currencies: ["EUR"], current: { plan: "MONTHLY", amount: 199, currency: "EUR", status: "active", renewsAt: "2027-01-28T10:00:00Z", endsAt: null, withdrawable } } };
+  stubBackend(replies);
+  await openShell();
+  expect(screen.queryAllByRole("link", { name: t.withdrawContract })).toHaveLength(withdrawable ? 1 : 0);
+  expect(screen.getByRole("link", { name: t.cancelContract })).toBeTruthy();
+});
+
+const GIG = { id: "1", bands: ["Muse"], date: "2024-05-04", city: "Lille", country: "France", venue: "Le Splendid", price: 30 };
+const subscription = (premium: boolean) => ({ body: { available: true, premium, offers: [], currencies: ["EUR"], current: null } });
+
+it("exports the gigs of a subscriber, from the server", async () => {
+  Object.assign(replies, { "GET /getGigsByUserId": { body: [GIG] }, "GET /subscription": subscription(true), "GET /gigs/export": { body: [GIG] } });
+  const calls = stubBackend(replies);
+  await openShell();
+  await userEvent.click(screen.getByRole("button", { name: t.exportGigs }));
+  expect(await screen.findByText(t.exported)).toBeTruthy();
+  expect(calls.at(-1)?.route).toBe("GET /gigs/export");
+  expect(downloadWorkbook).toHaveBeenCalledOnce();
+});
+
+it("keeps the export for subscribers", async () => {
+  Object.assign(replies, { "GET /getGigsByUserId": { body: [GIG] }, "GET /subscription": subscription(false) });
+  stubBackend(replies);
+  await openShell();
+  expect((screen.getByRole("button", { name: t.exportGigs }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByText(t.exportPremium)).toBeTruthy();
+});
+
+it("says so when the server refuses the export: the subscription ended meanwhile", async () => {
+  Object.assign(replies, { "GET /getGigsByUserId": { body: [GIG] }, "GET /subscription": subscription(true), "GET /gigs/export": { status: 403, body: { code: "SUBSCRIPTION_REQUIRED" } } });
+  stubBackend(replies);
+  await openShell();
+  await userEvent.click(screen.getByRole("button", { name: t.exportGigs }));
+  expect(await screen.findByText(t.exportPremium)).toBeTruthy();
+  expect(downloadWorkbook).not.toHaveBeenCalled();
 });

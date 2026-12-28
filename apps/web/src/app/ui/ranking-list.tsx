@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-export type Entry = { key: string; name: string; detail?: string; count: number; href?: string };
+export type Entry = { key: string; name: string; detail?: string; /** A number, or a text such as an average. */ count: number | string; href?: string };
 
 /** The first names of a large ranking are the largest. */
 const LARGE = ["text-[clamp(3.2rem,8vw,6rem)]", "text-[clamp(2.75rem,6.5vw,4.75rem)]", "text-[clamp(2.4rem,5.2vw,3.75rem)]", "text-[clamp(2.1rem,4.2vw,3rem)]"];
 
-/** Names in order, with their count. */
+/** Names in order, with their count or their average. */
 export default function RankingList({ entries, large = false }: { entries: Entry[]; large?: boolean }) {
   return (
     <ol>{entries.map(({ key, name, detail, count, href }, index) => (

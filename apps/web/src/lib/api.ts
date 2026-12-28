@@ -48,6 +48,51 @@ export type VenuePage = ArtistPage & { city: string; country: string | null; top
 export type Attendee = { login: string; followed: boolean; rating: number | null; review: string | null };
 export type Concert = { summary: ConcertSummary | null; attendees: Attendee[] };
 
+/** Advanced statistics: months from January, weekdays from Monday. */
+export type Insights = {
+  months: number[];
+  weekdays: number[];
+  longestMonthStreak: number;
+  newBandsPerYear: YearStat[];
+  bestRatedBands: { band: string; average: number; count: number }[];
+  topCities: { city: string; country: string | null; count: number }[];
+  spendingPerYear: { year: number; total: number }[];
+  /** Null when every gig was free. */
+  averagePrice: number | null;
+  mostExpensiveGig: { gig: PublicGig; price: number } | null;
+};
+/** A year of gigs. It is not complete while the year goes on. */
+export type Recap = {
+  year: number;
+  complete: boolean;
+  totals: { gigs: number; bands: number; venues: number; cities: number; countries: number; spent: number; averageRating: number | null };
+  previousYearGigs: number;
+  newBands: number;
+  months: number[];
+  topBands: BandStat[];
+  topVenue: VenueStat | null;
+  firstGig: PublicGig | null;
+  lastGig: PublicGig | null;
+  bestGig: PublicGig | null;
+};
+
+export type Plan = "MONTHLY" | "YEARLY";
+export type Subscription = {
+  /** Whether payment is set up on the server. */
+  available: boolean;
+  /** Whether the user has access to what the subscription opens. */
+  premium: boolean;
+  /** Amounts are in cents or pence, and the same in every currency. */
+  offers: { plan: Plan; amount: number }[];
+  currencies: string[];
+  /** endsAt is null while the subscription renews itself. */
+  current: { plan: Plan | null; /** What this user pays. */ amount: number | null; currency: string; status: string; renewsAt: string; endsAt: string | null; /** Whether the 14 days to change one's mind are still running. */ withdrawable: boolean } | null;
+};
+/** Receipt of a withdrawal. The amount is in cents or pence. */
+export type Withdrawal = { declaredAt: string; refunded: number; currency: string; email: string; emailSent: boolean };
+/** Page of Stripe to open. */
+export type Redirect = { url: string };
+
 export type PublicProfile = {
   login: string;
   /** Whether the reader is the owner. */
@@ -70,6 +115,8 @@ const query = (params: Record<string, string | number>) => `?${new URLSearchPara
 export const api = {
   ...createGigsApi(request),
   getGigs: () => request<Gig[]>("/getGigsByUserId"),
+  /** For subscribers: the server refuses the others. */
+  exportGigs: () => request<Gig[]>("/gigs/export"),
   addGig: (values: GigValues) => send<Gig>("POST", "/addGigToList", values),
   editGig: (values: GigValues & { id: string }) => send<Gig>("POST", "/editGig", values),
   getGigsPerYear: () => request<YearStat[]>("/getGigsPerYearOfUser"),
@@ -77,6 +124,15 @@ export const api = {
   getCountryRanking: (page = 0) => request<Page<CountryStat>>(`/getCountryRankingOfUser?page=${page}`),
   getVenueStats: (page = 0) => request<Page<VenueStat>>(`/getVenueStatsOfUser?page=${page}`),
   getYearStats: (page = 0) => request<Page<YearStat>>(`/getYearStatsOfUser?page=${page}`),
+  getInsights: () => request<Insights>("/insights"),
+  getRecap: (year: number) => request<Recap>(`/recap${query({ year })}`),
+  getSubscription: () => request<Subscription>("/subscription"),
+  refreshSubscription: () => send<Subscription>("POST", "/subscription/refresh"),
+  startCheckout: (plan: Plan, currency: string) => send<Redirect>("POST", "/subscription/checkout", { plan, currency }),
+  openPortal: () => send<Redirect>("POST", "/subscription/portal"),
+  cancelSubscription: () => send<Subscription>("POST", "/subscription/cancel"),
+  resumeSubscription: () => send<Subscription>("POST", "/subscription/resume"),
+  withdrawSubscription: (name: string, email: string) => send<Withdrawal>("POST", "/subscription/withdraw", { name, email }),
   getPreferences: () => request<Preferences>("/user/preferences"),
   updatePreferences: (preferences: Preferences) => send<Preferences>("PUT", "/user/preferences", preferences),
   getGigStats: () => request<WebGigStats>("/getGigStats"),

@@ -1,7 +1,7 @@
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const THEME_COOKIE = "gigs_theme";
+export const THEME_COOKIE = "showmory_theme";
 
 export const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme);
 

@@ -1,6 +1,6 @@
-# Gigs
+# Showmory
 
-Gigs helps concert-goers keep a personal history of the live shows they have attended: artists, dates, venues, cities, countries, ticket prices and listening-history-style statistics.
+Showmory helps concert-goers keep a personal history of the live shows they have attended: artists, dates, venues, cities, countries, ticket prices and listening-history-style statistics.
 
 This repository is a workspace monorepo. The existing Expo app remains the mobile application; the Next.js app provides a responsive web experience on top of the same Spring Boot API.
 
@@ -40,3 +40,9 @@ npm run build:web
 ```
 
 The pull-request workflow runs both TypeScript checks, the web tests and the production web build. The web tests (Vitest and Testing Library) sit next to the files they check, as `*.test.ts` or `*.test.tsx`. Personal pages and authenticated API responses are not indexed or cached. The browser never receives the JWT: Next.js stores it in an HttpOnly, SameSite cookie and forwards it server-side as a Bearer token.
+
+## Search engines
+
+The public pages are listed in `apps/web/src/lib/public-paths.ts`, with their address in each language: French at the root, English under `/en`. The sitemap, the canonical addresses and the links between languages all come from this list. Their texts are in `public-messages.ts`. To add a page, add it to this list, then create its folder under its French address.
+
+The addresses of `PRIVATE_PATHS` are sent with `X-Robots-Tag: noindex`. Do not block them in `robots.ts`: a search engine must be able to open a page to read that it cannot show it. The name of the site is in `site.ts`.

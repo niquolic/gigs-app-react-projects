@@ -1,39 +1,50 @@
 import type { Metadata } from "next";
+import { publicMetadata } from "../lib/public-metadata";
+import { localizedPath } from "../lib/public-paths";
 import { publicMessages } from "../lib/public-messages";
 import { requestLanguage } from "../lib/request-language";
+import { messages } from "../lib/messages";
 import { SAMPLE_GIGS } from "../lib/sample-gigs";
-import { BANDS, TICKET_TONES, TONES, type Tone } from "../lib/tones";
+import { BANDS, TICKET_TONES } from "../lib/tones";
 import { ButtonLink } from "./ui/button";
 import Container from "./ui/container";
+import GuideLinks from "./ui/guide-links";
 import LanguageSwitch from "./ui/language-switch";
-import Logo from "./ui/logo";
+import Questions from "./ui/questions";
 import SampleTicket from "./ui/sample-ticket";
+import Section from "./ui/section";
+import SignUpBanner from "./ui/sign-up-banner";
+import SiteFooter from "./ui/site-footer";
+import { SiteData } from "./ui/structured-data";
 import VisitorHeader from "./ui/visitor-header";
 
-/** The same page answers in both languages: this tells the search engines where each one is. */
-export const metadata: Metadata = { alternates: { languages: { fr: "/?lang=fr", en: "/?lang=en", "x-default": "/" } } };
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await requestLanguage();
+  const { title, description } = publicMessages[language].site;
+  return publicMetadata({ path: "/", language, title, description, whole: true });
+}
 
 /** The page starts on pink: the tickets take the other colours. */
 const WALL_TONES = TICKET_TONES.filter((tone) => tone !== "pink");
-const FEATURE_TONES: Tone[] = ["yellow", "sky", "mint"];
 const WALL = [SAMPLE_GIGS.slice(0, 5), [...SAMPLE_GIGS.slice(5), SAMPLE_GIGS[0]]];
 
 export default async function Home() {
   const language = await requestLanguage();
-  const { home: t, privacy } = publicMessages[language];
+  const { home: t, privacy, site } = publicMessages[language];
   return (
     <div className={BANDS.pink}>
+      <SiteData description={site.description} />
       <div className="on-color overflow-hidden bg-band">
-        <VisitorHeader>
+        <VisitorHeader language={language}>
           <LanguageSwitch language={language} />
-          <ButtonLink variant="secondary" size="small" href="/login">{t.logIn}</ButtonLink>
-          <ButtonLink size="small" className="max-md:hidden" href="/register">{t.signUp}</ButtonLink>
+          <ButtonLink variant="secondary" size="small" href={localizedPath("/login", language)}>{t.logIn}</ButtonLink>
+          <ButtonLink size="small" className="max-md:hidden" href={localizedPath("/register", language)}>{t.signUp}</ButtonLink>
         </VisitorHeader>
         <Container className="pt-8 sm:pt-12">
           <h1 className="type-title text-balance text-[2.75rem] sm:text-[5rem]">{t.title} <span className="sm:block">{t.titleEnd}</span></h1>
           <div className="mt-7 flex flex-wrap items-center gap-x-12 gap-y-6">
             <p className="max-w-2xl flex-[1_1_300px] text-lg leading-snug sm:text-[1.3rem]">{t.text}</p>
-            <ButtonLink size="large" href="/register">{t.start}</ButtonLink>
+            <ButtonLink size="large" href={localizedPath("/register", language)}>{t.start}</ButtonLink>
           </div>
           <p className="mt-5 text-sm">{privacy}</p>
         </Container>
@@ -44,23 +55,12 @@ export default async function Home() {
       <main>
         <Container className="py-14 sm:py-18">
           <h2 className="type-title max-w-[15em] text-balance text-[2rem] sm:text-[2.75rem]">{t.featuresTitle}</h2>
-          <div className="mt-8 grid gap-2.5">
-            {t.features.map((feature, index) => (
-              <article className={`flex flex-wrap items-baseline gap-x-8 gap-y-2 p-6 sm:p-7 ${TONES[FEATURE_TONES[index]]}`} key={feature.title}>
-                <h3 className="type-poster flex-[1_1_280px] text-4xl">{feature.title}</h3>
-                <p className="flex-[1_1_280px] text-lg leading-snug">{feature.text}</p>
-              </article>
-            ))}
-          </div>
+          <div className="mt-8"><GuideLinks language={language} /></div>
         </Container>
-        <section className={TONES.yellow}>
-          <Container className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-14">
-            <h2 className="type-title flex-[1_1_300px] text-balance text-[2.1rem] sm:text-5xl">{t.startTitle}</h2>
-            <ButtonLink size="large" href="/register">{t.signUp}</ButtonLink>
-          </Container>
-        </section>
+        <Container className="pb-14 sm:pb-18"><Section title={t.questionsTitle}><Questions items={t.questions} /></Section></Container>
+        <SignUpBanner title={t.startTitle} action={t.signUp} language={language} />
       </main>
-      <footer><Container className="flex flex-wrap items-center justify-between gap-4 py-7"><Logo href="/" /><span className="type-print text-sm">{t.footer} © {new Date().getFullYear()} Gigs</span></Container></footer>
+      <SiteFooter language={language} labels={messages[language]} />
     </div>
   );
 }

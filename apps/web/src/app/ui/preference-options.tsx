@@ -9,6 +9,7 @@ export function LanguageOptions() {
   return <><option value="fr">Français</option><option value="en">English</option></>;
 }
 
-export function CurrencyOptions({ language }: { language: AppLanguage }) {
-  return <>{Object.entries(CURRENCIES[language]).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}</>;
+/** `only` limits the list to some codes. */
+export function CurrencyOptions({ language, only }: { language: AppLanguage; only?: string[] }) {
+  return <>{Object.entries(CURRENCIES[language]).filter(([code]) => !only || only.includes(code)).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}</>;
 }

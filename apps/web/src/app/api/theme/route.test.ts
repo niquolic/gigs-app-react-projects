@@ -9,7 +9,7 @@ const choose = (body: string, headers: Record<string, string> = {}) =>
 it("keeps the theme on this browser", async () => {
   const response = await choose('{"theme":"dark"}', { origin: "http://localhost" });
   expect(response.status).toBe(204);
-  expect(response.cookies.get("gigs_theme")).toMatchObject({ value: "dark", httpOnly: true, path: "/" });
+  expect(response.cookies.get("showmory_theme")).toMatchObject({ value: "dark", httpOnly: true, path: "/" });
 });
 
 it("refuses anything else, and other sites", async () => {

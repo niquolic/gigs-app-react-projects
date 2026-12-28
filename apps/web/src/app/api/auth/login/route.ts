@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCrossOrigin } from "@/lib/request-origin";
-import { BACKEND_URL, DEVICE_COOKIE, DEVICE_COOKIE_OPTIONS, DEVICE_HEADER, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/backend";
+import { BACKEND_URL, DEVICE_COOKIE, DEVICE_COOKIE_OPTIONS, DEVICE_HEADER, SESSION_COOKIE, SESSION_COOKIE_OPTIONS, visitorHeaders } from "@/lib/backend";
 
 export async function POST(request: NextRequest) {
   if (isCrossOrigin(request)) {
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     const device = request.cookies.get(DEVICE_COOKIE)?.value;
     const upstream = await fetch(`${BACKEND_URL}/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/plain", ...(device ? { [DEVICE_HEADER]: device } : {}) },
+      headers: { "Content-Type": "application/json", Accept: "text/plain", ...visitorHeaders(request), ...(device ? { [DEVICE_HEADER]: device } : {}) },
       body: JSON.stringify({ login: body.login.trim(), password: body.password }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),

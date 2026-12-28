@@ -9,7 +9,7 @@ const choose = (body: string, headers: Record<string, string> = {}) =>
 it("keeps the language on this browser", async () => {
   const response = await choose('{"language":"en"}', { origin: "http://localhost" });
   expect(response.status).toBe(204);
-  expect(response.cookies.get("gigs_language")).toMatchObject({ value: "en", httpOnly: true, path: "/" });
+  expect(response.cookies.get("showmory_language")).toMatchObject({ value: "en", httpOnly: true, path: "/" });
 });
 
 it("refuses anything else, and other sites", async () => {

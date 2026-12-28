@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import type { AppLanguage } from "@gigs/shared/api/contracts";
-import { api, type Account, type Gig, type GigValues, type Preferences } from "../../lib/api";
+import { api, type Account, type Gig, type GigValues, type Preferences, type Subscription } from "../../lib/api";
 import { errorMessage } from "../../lib/error-message";
 import { gigsWorkbook, WORKBOOK_NAME } from "../../lib/gigs-workbook";
 import { messages, type Messages } from "../../lib/messages";
@@ -21,6 +21,7 @@ import Button from "../ui/button";
 import Container from "../ui/container";
 import GigEditor from "../ui/gig-editor";
 import Logo from "../ui/logo";
+import SiteFooter from "../ui/site-footer";
 
 type Dashboard = {
   /** Every gig of the user, upcoming ones included, newest first. */
@@ -31,6 +32,9 @@ type Dashboard = {
   t: Messages;
   /** Null when it could not be loaded: the gigs still work. */
   account: Account | null;
+  /** Null when it could not be loaded. */
+  subscription: Subscription | null;
+  showSubscription: (subscription: Subscription) => void;
   openAccount: () => void;
   openCreate: () => void;
   /** Adds a gig from a concert of someone else. */
@@ -52,7 +56,8 @@ export function useDashboard() {
 function lookOf(pathname: string): { band: Band; tab?: string } {
   if (pathname === "/dashboard") return { band: "pink", tab: pathname };
   if (pathname === "/dashboard/feed") return { band: "mint", tab: pathname };
-  if (pathname === "/dashboard/stats") return { band: "sky", tab: pathname };
+  if (pathname === "/dashboard/stats" || pathname === "/dashboard/insights" || pathname === "/dashboard/recap") return { band: "sky", tab: "/dashboard/stats" };
+  if (pathname.startsWith("/dashboard/subscription")) return { band: "mint" };
   if (pathname === "/dashboard/gigs" || pathname === "/dashboard/import") return { band: "yellow", tab: "/dashboard/gigs" };
   if (pathname === "/dashboard/concert") return { band: "yellow" };
   if (pathname === "/dashboard/artist") return { band: "red" };
@@ -68,6 +73,7 @@ export default function DashboardShell({ language, theme, children }: { language
   const [version, setVersion] = useState(0);
   const [preferences, setPreferences] = useState<Preferences>({ language, currency: "EUR", theme });
   const [account, setAccount] = useState<Account | null>(null);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -82,10 +88,11 @@ export default function DashboardShell({ language, theme, children }: { language
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [gigList, prefs, currentAccount] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null)]);
+      const [gigList, prefs, currentAccount, currentSubscription] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null), api.getSubscription().catch(() => null)]);
       setGigs(gigList.sort((a, b) => b.date.localeCompare(a.date)));
       setPreferences(prefs);
       setAccount(currentAccount);
+      setSubscription(currentSubscription);
       setVersion((current) => current + 1);
       setReady(true);
     } catch (cause) {
@@ -141,14 +148,18 @@ export default function DashboardShell({ language, theme, children }: { language
     } finally { setSaving(false); }
   }
 
-  function exportGigs() {
+  async function exportGigs() {
+    setSaving(true); setAccountStatus(null);
     try {
-      downloadWorkbook(gigsWorkbook(gigs, t), WORKBOOK_NAME);
+      // Asked to the server again: it checks the subscription.
+      downloadWorkbook(gigsWorkbook(await api.exportGigs(), t), WORKBOOK_NAME);
       setAccountStatus({ error: false, message: t.exported });
-    } catch { setAccountStatus({ error: true, message: t.exportError }); }
+    } catch (cause) {
+      setAccountStatus({ error: true, message: cause instanceof ApiError && cause.code === "SUBSCRIPTION_REQUIRED" ? t.exportPremium : t.exportError });
+    } finally { setSaving(false); }
   }
 
-  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, openAccount, openCreate, openCopy, openEdit, reload: load }), [gigs, version, preferences, t, account, openAccount, openCreate, openCopy, openEdit, load]);
+  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, subscription, showSubscription: setSubscription, openAccount, openCreate, openCopy, openEdit, reload: load }), [gigs, version, preferences, t, account, subscription, openAccount, openCreate, openCopy, openEdit, load]);
 
   const errorBanner = error !== null && <Alert retry={{ label: t.retry, onClick: () => void load() }}>{errorMessage(error, t)}</Alert>;
 
@@ -181,8 +192,9 @@ export default function DashboardShell({ language, theme, children }: { language
           {errorBanner && <div className="bg-band pb-2"><Container>{errorBanner}</Container></div>}
           {children}
         </main>
+        <SiteFooter language={preferences.language} labels={t} withdrawable={subscription?.current?.withdrawable} />
       </div>
-      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={exportGigs} canExport={gigs.length > 0} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
+      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={() => void exportGigs()} canExport={gigs.length > 0} premium={subscription?.premium !== false} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
       {editorOpen && <GigEditor gig={editing} copied={copied} gigs={gigs} language={preferences.language} currency={preferences.currency} onSave={saveGig} onDelete={editing ? () => void deleteGig(editing) : undefined} onClose={() => setEditorOpen(false)} labels={t} />}
     </DashboardContext>
   );

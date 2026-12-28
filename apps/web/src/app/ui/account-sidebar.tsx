@@ -21,6 +21,8 @@ type AccountSidebarProps = {
   onChange: (preferences: Preferences) => void;
   onExport: () => void;
   canExport: boolean;
+  /** Whether the export is open to this member. The server has the last word. */
+  premium: boolean;
   saving: boolean;
   status: { error: boolean; message: string } | null;
   account: Account | null;
@@ -30,7 +32,7 @@ type AccountSidebarProps = {
 
 const Block = ({ children }: { children: ReactNode }) => <div className="border-b-2 px-5 py-6 sm:px-7">{children}</div>;
 
-export default function AccountSidebar({ open, onClose, preferences, onChange, onExport, canExport, saving, status, account, onAccountChange, labels }: AccountSidebarProps) {
+export default function AccountSidebar({ open, onClose, preferences, onChange, onExport, canExport, premium, saving, status, account, onAccountChange, labels }: AccountSidebarProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -71,11 +73,16 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
           <p className={`mt-3 min-h-6 font-bold ${status?.error ? "text-danger" : ""}`} role="status">{status?.message}</p>
         </Block>
         <Block>
+          <h3 className="type-title text-xl">{labels.premium}</h3>
+          <p className="mb-4 mt-2 leading-snug">{labels.premiumShort}</p>
+          <ButtonLink variant="secondary" size="small" href="/dashboard/subscription" onClick={onClose}>{labels.seeSubscription}</ButtonLink>
+        </Block>
+        <Block>
           <h3 className="type-title text-xl">{labels.yourGigs}</h3>
-          <p className="mb-4 mt-2 leading-snug" id="account-export-hint">{canExport ? labels.exportHint : labels.noGigs}</p>
+          <p className="mb-4 mt-2 leading-snug" id="account-export-hint">{premium ? canExport ? labels.exportHint : labels.noGigs : labels.exportPremium}</p>
           <div className="flex flex-wrap gap-2.5">
             <ButtonLink variant="secondary" size="small" href="/dashboard/import" onClick={onClose}>{labels.importGigs}</ButtonLink>
-            <Button variant="secondary" size="small" disabled={!canExport} aria-describedby="account-export-hint" onClick={onExport}>{labels.exportGigs}</Button>
+            <Button variant="secondary" size="small" disabled={saving || !premium || !canExport} aria-describedby="account-export-hint" onClick={onExport}>{labels.exportGigs}</Button>
           </div>
         </Block>
         <div className="px-5 py-6 sm:px-7">

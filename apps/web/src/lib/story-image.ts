@@ -1,16 +1,19 @@
 import type { BandStat } from "@gigs/shared/types/gig";
 import type { VenueStat } from "./api";
 import type { Messages } from "./messages";
+import { SITE_NAME } from "./site";
 
 export type StoryStats = {
   totalGigs: number;
   topBands: BandStat[];
   topVenue?: VenueStat;
+  /** By default, the one of all the gigs. */
+  title?: string;
   /** Address of the profile, only when other users can open it. */
   profileAddress?: string;
 };
 
-export const STORY_NAME = "gigs-story.png";
+export const STORY_NAME = "showmory-story.png";
 /** Size of a story on Instagram, TikTok, Snapchat and WhatsApp. */
 const WIDTH = 1080;
 const HEIGHT = 1920;
@@ -63,7 +66,7 @@ function pageStyle(): Style {
 
 const fontOf = (style: Style, letters: Letters, size: number) => `${LETTERS[letters]} ${size}px ${style.fonts[letters]}`;
 
-function drawStory(context: CanvasRenderingContext2D, { totalGigs, topBands, topVenue, profileAddress }: StoryStats, t: Messages, style: Style) {
+function drawStory(context: CanvasRenderingContext2D, { totalGigs, topBands, topVenue, profileAddress, title }: StoryStats, t: Messages, style: Style) {
   const text = (value: string, x: number, y: number, { size, letters, align = "left", maxWidth = INNER }: Text) => {
     context.font = fontOf(style, letters, size);
     // A long name is first written smaller, then cut.
@@ -76,8 +79,8 @@ function drawStory(context: CanvasRenderingContext2D, { totalGigs, topBands, top
   context.fillStyle = style.ground;
   context.fillRect(0, 0, WIDTH, HEIGHT);
   context.fillStyle = style.ink;
-  text("gigs", MARGIN, SAFE_TOP + 40, { size: 60, letters: "title" });
-  text(t.storyTitle, MARGIN, SAFE_TOP + 150, { size: 68, letters: "title", maxWidth: TICKET_WIDTH });
+  text(SITE_NAME.toLowerCase(), MARGIN, SAFE_TOP + 40, { size: 60, letters: "title" });
+  text(title ?? t.storyTitle, MARGIN, SAFE_TOP + 150, { size: 68, letters: "title", maxWidth: TICKET_WIDTH });
 
   const numberHeight = 400;
   const height = numberHeight + (bands.length ? 100 + bands.length * BAND_ROW : 0) + (topVenue ? 190 : 0) + PADDING;

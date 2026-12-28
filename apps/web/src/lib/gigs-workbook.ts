@@ -5,7 +5,7 @@ import type { Messages } from "./messages";
 import { STYLE, toExcelDate, type Row, type Sheet } from "./xlsx-writer";
 
 /** File name of the export and of the template, the same in every language. */
-export const WORKBOOK_NAME = "gigs.xlsx";
+export const WORKBOOK_NAME = "showmory.xlsx";
 
 const COLUMN = { artists: 0, venue: 7, date: 13, total: 14 };
 const OTHER_INITIALS_COLUMN = 26; // "AA", right after Z
