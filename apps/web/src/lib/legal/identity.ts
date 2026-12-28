@@ -17,7 +17,7 @@ export const IDENTITY: Identity = {
   /** SIREN, and the register it belongs to (RNE, RCS). */
   registration: null,
   /** VAT number, or "TVA non applicable, article 293 B du CGI". */
-  vat: null,
+  vat: "TVA non applicable, article 293 B du CGI",
   publicationDirector: null,
   /** Name, postal address and website of the consumer mediator. */
   mediator: null,

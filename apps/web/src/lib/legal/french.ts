@@ -17,7 +17,7 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
     sections: [
       { title: "Éditeur du site", content: [[
         `Nom : ${known("name")}`, `Statut : ${known("status")}`, `Adresse : ${known("address")}`, `Email : ${known("email")}`, `Téléphone : ${known("phone")}`,
-        `Immatriculation : ${known("registration")}`, `TVA : ${known("vat")}`, `Directeur de la publication : ${known("publicationDirector")}`,
+        `Immatriculation : ${known("registration")}`, known("vat"), `Directeur de la publication : ${known("publicationDirector")}`,
       ]] },
       { title: "Hébergement", content: [
         `Le site et son serveur sont hébergés par ${WEB_HOST.name}, ${WEB_HOST.address}, téléphone ${WEB_HOST.phone}. Les serveurs utilisés sont en Belgique.`,
