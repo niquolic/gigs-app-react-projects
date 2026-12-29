@@ -16,8 +16,6 @@ export default function SiteFooter({ language, labels, withdrawable = false }: {
     { href: "/legal/notice", label: labels.legalNotice },
     { href: "/legal/terms", label: labels.legalTerms },
     { href: "/legal/privacy", label: labels.legalPrivacy },
-    { href: "/dashboard/subscription/cancel", label: labels.cancelContract },
-    ...(withdrawable ? [{ href: "/dashboard/subscription/withdraw", label: labels.withdrawContract }] : []),
   ];
   return (
     <footer className="on-page bg-page">
