@@ -88,11 +88,11 @@ export default function DashboardShell({ language, theme, children }: { language
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [gigList, prefs, currentAccount, currentSubscription] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null), api.getSubscription().catch(() => null)]);
+      const [gigList, prefs, currentAccount] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null)]);
       setGigs(gigList.sort((a, b) => b.date.localeCompare(a.date)));
       setPreferences(prefs);
       setAccount(currentAccount);
-      setSubscription(currentSubscription);
+      setSubscription(null);
       setVersion((current) => current + 1);
       setReady(true);
     } catch (cause) {
@@ -200,7 +200,7 @@ export default function DashboardShell({ language, theme, children }: { language
         </main>
         <SiteFooter language={preferences.language} labels={t} withdrawable={subscription?.current?.withdrawable} />
       </div>
-      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={() => void exportGigs()} canExport={gigs.length > 0} premium={subscription?.premium !== false} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
+      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={() => void exportGigs()} canExport={false} premium={false} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
       {editorOpen && <GigEditor gig={editing} copied={copied} gigs={gigs} language={preferences.language} currency={preferences.currency} onSave={saveGig} onDelete={editing ? () => void deleteGig(editing) : undefined} onClose={() => setEditorOpen(false)} labels={t} />}
     </DashboardContext>
   );
