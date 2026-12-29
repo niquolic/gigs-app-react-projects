@@ -5,7 +5,7 @@
 # =================================================================
 # Stage 1: Build Next.js
 # =================================================================
-FROM node:22-slim AS web-build
+FROM node:26-slim AS web-build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -26,7 +26,7 @@ RUN NEXT_PUBLIC_SITE_URL="$NEXT_PUBLIC_SITE_URL" npm run build:web
 # =================================================================
 # Stage 2: Serveur Node
 # =================================================================
-FROM node:22-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

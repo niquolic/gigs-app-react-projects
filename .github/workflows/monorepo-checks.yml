@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22' # Same version as apps/web/Dockerfile.
+          node-version: '26' # Same version as apps/web/Dockerfile.
           cache: npm
 
       - name: Install workspaces
@@ -77,7 +77,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
 
       # Only what is really online: not the mobile application, nor the development tools.
       - name: Audit production dependencies

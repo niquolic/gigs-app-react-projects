@@ -2,7 +2,7 @@
 
 État au 29 décembre 2026. Ce qui concerne le serveur (base, emails, déploiement, Stripe) est dans `backend-gigs-app/A-FAIRE.md`, noté **[back]** ici. L'ordre général des deux fichiers est au début de celui du back.
 
-**Où on en est :** le site Showmory est terminé sur `main`, mais pas encore en ligne.
+**Où on en est :** le site Showmory est sur `main`, avec les derniers ajouts (carte des concerts, thèmes, badge, stories, affiche, carrousel, étoiles, langue dans « Mon compte »). Rien de tout ça n'est encore en ligne.
 
 ## 1. Réserver le nom (aujourd'hui)
 
@@ -31,12 +31,11 @@ Ce fichier part sur GitHub et sur le site : n'y mets que ce qui peut être publi
 
 ## 3. Corriger ce qui reste sur les écrans
 
-- [ ] **Filtres coupés sur téléphone.** Dans « Mes concerts », « Toutes les années » et « Toutes les notes » ne tiennent pas : il y a environ 118 pixels pour le texte sur un écran de 390. Correction simple : des libellés plus courts, « Années » et « Notes », dans `src/lib/messages.ts`.
-- [ ] **Page d'erreur.** « Cette page n'a pas pu s'afficher » n'a jamais été regardée avec le nouveau design. Pour la voir, ajouter `throw new Error("test")` au début d'une page, puis lancer `npm run build:web` et `npm run start --workspace @gigs/web`. La vérifier en clair et en sombre, sur ordinateur et téléphone, puis retirer la ligne.
-- [ ] **Icône.** Celle du site est une proposition : la valider ou en demander une autre.
-- [ ] **Tes concerts.** Trois erreurs repérées dans ton fichier, à corriger dans l'app si ce n'est pas fait :
-  - SCH (5 octobre 2022) et Scorpions (21 novembre 2015) : le lieu et la ville sont inversés.
-  - Bryan Adams (30 septembre 2008) : la ville est Anvers, mais le pays indiqué est la France.
+- [x] **Filtres coupés sur téléphone.** Libellés raccourcis : « Années », « Notes », « Artistes » et « Lieux ».
+- [x] **Page d'erreur.** Vérifiée avec le nouveau design. Le bouton « Réessayer », qui ne rechargeait pas la page après une erreur du serveur, est réparé.
+- [x] **Icône.** Validée. Elle est prête aussi pour Android et les anciens navigateurs.
+- [x] **Tes concerts.** Les trois erreurs (SCH, Scorpions et Bryan Adams) sont corrigées, en local et en ligne.
+- [ ] **Affiche.** Imprimer une fois le PDF du récap : il a été vérifié à l'écran, jamais sur papier.
 
 ## 4. Mettre en ligne
 
@@ -50,7 +49,8 @@ Il faut d'abord la sauvegarde et les emails **[back]**, parties 1 et 3.
 
 - [ ] Inscription, email de confirmation, mot de passe oublié.
 - [ ] Ajout, modification et suppression d'un concert, puis import d'un fichier.
-- [ ] Bouton « Partager » depuis ton téléphone. Il ne marche qu'en HTTPS, donc il n'a été que simulé jusqu'ici.
+- [ ] Bouton « Partager » depuis ton téléphone. Il ne marche qu'en HTTPS, donc il n'a été que simulé jusqu'ici. L'essayer depuis l'accueil et depuis le récap.
+- [ ] Carte des concerts : tes villes sont bien placées, et celles qui sont ambiguës te sont demandées. Il faut un abonnement, donc Stripe en mode test.
 - [ ] Export, puis ouverture du fichier dans Google Sheets, jamais essayée. Il faut un abonnement, donc Stripe en mode test.
 - [ ] Image et titre affichés quand tu envoies le lien du site dans une conversation.
 - [ ] `/sitemap.xml` et `/robots.txt` : ils doivent contenir le vrai domaine, pas `localhost`.
@@ -99,6 +99,8 @@ Dès que tu encaisses, tu deviens un vendeur professionnel. Les points marqués 
   Pas besoin pour la bêta gratuite. Une fois que tu vends, l'oubli peut coûter 3 000 € d'amende.
 - [ ] Remplir le reste de `identity.ts`.
 - [ ] Faire relire `src/lib/legal/french.ts` et `english.ts`. **À valider**, en particulier :
+  - la liste des avantages de l'abonnement (article 4), complétée le 29 décembre ;
+  - la confidentialité, qui parle maintenant de la carte, de la ville de départ et du badge ;
   - les garanties légales (article 9), écrites de mémoire et à comparer au texte officiel ;
   - le lien « Renoncer à mon abonnement (14 jours) », affiché seulement à un abonné connecté encore dans le délai. Il est aussi dans les conditions de vente et l'email de confirmation ;
   - les libellés « Résilier mon abonnement » et « Renoncer à mon abonnement (14 jours) », qui remplacent les formules proposées par la loi.
@@ -117,5 +119,8 @@ Aucun secret n'est à ajouter, et rien n'est mis en ligne automatiquement.
 
 ## 8. Plus tard
 
-- [ ] **Node 22** n'est plus maintenu après le 30 avril 2027. Changer de version en même temps dans `apps/web/Dockerfile`, les vérifications automatiques et `package.json`.
-- [ ] **App mobile**, avant de la reprendre : elle demande Expo 57 avec des modules d'Expo 58, et ne s'assemble plus. Ses dépendances ont aussi des failles connues, dont une critique. Le site en ligne n'est pas touché.
+- [ ] **Carrousel de l'accueil.** Ses images sont des captures fixes : les refaire quand le design de l'app change (`src/assets/screens`).
+- [x] **Node 26** remplace Node 22 dans le code : `apps/web/Dockerfile`, vérifications automatiques et `package.json`. Il est maintenu jusqu'au 30 avril 2029. Le site en ligne changera au prochain déploiement.
+- [x] **Node 26 sur ton Mac** : version 26.15.1.
+- [ ] Relancer `npm install` à la racine de `gigs-app-react-native`, si ce n'est pas fait depuis le passage à Node 26.
+- [ ] **App mobile**, avant de la reprendre : elle demande Expo 57 avec des modules d'Expo 58, et ne s'assemble plus. Ses dépendances avaient aussi des failles connues le 28 décembre. Dependabot en a mis plusieurs à jour depuis : relancer `npm audit` pour voir ce qui reste. Le site en ligne n'est pas touché.
