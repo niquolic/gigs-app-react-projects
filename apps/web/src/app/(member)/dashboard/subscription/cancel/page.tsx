@@ -1,8 +1,6 @@
-import { translatedMetadata } from "../../../../../lib/request-language";
-import CancelView from "./cancel-view";
+import { notFound } from "next/navigation";
 
-export const generateMetadata = translatedMetadata((t) => ({ title: t.cancelContract }));
-
-export default function CancelPage() {
-  return <CancelView />;
+/** This feature is temporarily unavailable during the free launch. */
+export default function DisabledFeaturePage(): never {
+  notFound();
 }
