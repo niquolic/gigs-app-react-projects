@@ -12,7 +12,7 @@ export const LEGAL_DOCUMENTS = ["notice", "terms", "privacy"] as const;
 export type LegalName = (typeof LEGAL_DOCUMENTS)[number];
 
 /** Change it with the texts. */
-export const LEGAL_UPDATED = "2026-12-28";
+export const LEGAL_UPDATED = "2026-12-29";
 
 export const isLegalName = (value: string): value is LegalName => LEGAL_DOCUMENTS.includes(value as LegalName);
 

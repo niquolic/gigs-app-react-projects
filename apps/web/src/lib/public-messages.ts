@@ -12,11 +12,21 @@ export const publicMessages = {
       title: "Tous tes concerts", titleEnd: "au même endroit",
       text: "Showmory est ton carnet de concerts en ligne. Note les dates, les groupes, les salles et les prix : il en tire tes stats et tes classements.",
       start: "Commencer gratuitement",
+      tour: {
+        title: "Jette un œil à l'app", previous: "Image précédente", next: "Image suivante",
+        screens: {
+          home: { title: "Ton accueil", text: "Ton prochain concert, tes chiffres et tes derniers billets, dès l'ouverture.", image: "L'accueil de Showmory : le prochain concert sur un grand billet, avec le compte à rebours." },
+          gigs: { title: "Tes concerts", text: "Un billet par concert, avec ta note. Cherche un artiste, une salle ou une année.", image: "La liste des concerts, rangée par année, avec la date, l'artiste, le lieu, la note et le prix." },
+          stats: { title: "Tes stats", text: "Tes années, tes artistes et tes salles, comptés pour toi.", image: "La page des stats : les concerts par année, puis le total, les groupes vus et les dépenses." },
+          feed: { title: "Tes amis", text: "Leurs concerts, leurs notes, et ceux où vous serez ensemble.", image: "Le fil des amis : leurs concerts à venir et ceux qu'ils ont vus, avec leurs notes." },
+          map: { title: "Ta carte", text: "Les villes et les pays où tu as vu des concerts, avec Showmory Premium.", image: "La carte des concerts : un point par ville, plus grand là où il y a eu plus de concerts." },
+        },
+      },
       featuresTitle: "Ce que tu peux faire avec Showmory",
       questionsTitle: "Questions fréquentes",
       questions: [
         { question: "Comment garder une trace de tous ses concerts\u00a0?", answer: "Crée un compte, puis ajoute tes concerts avec la date, les artistes et le lieu. Tu peux aussi y mettre le prix, une note et ton avis. Ta liste reste triée par année, et tu y cherches un artiste, une salle ou une ville." },
-        { question: "Est-ce que Showmory est gratuit\u00a0?", answer: "Oui : ta liste, tes stats, l'import et le fil de tes amis sont gratuits et sans publicité. L'abonnement Showmory Premium est facultatif. Il soutient le projet et ajoute le récap de l'année, des stats avancées et l'export de tes concerts." },
+        { question: "Est-ce que Showmory est gratuit\u00a0?", answer: "Oui : ta liste, tes stats, l'import et le fil de tes amis sont gratuits et sans publicité. L'abonnement Showmory Premium est facultatif. Il soutient le projet et ajoute le récap de l'année, des stats avancées, la carte de tes concerts, trois thèmes de couleurs, des stories personnalisées, une affiche à imprimer, un badge « Soutien » et l'export de tes concerts." },
         { question: "J'ai déjà une liste dans un tableur. Je dois tout recopier\u00a0?", answer: "Non. Importe ton fichier Excel ou CSV, jusqu'à 2 000 concerts à la fois. Tu vérifies chaque ligne avant d'enregistrer." },
         { question: "Qui peut voir mes concerts\u00a0?", answer: "Personne, tant que tu ne montres pas ton profil. Si tu le montres, seuls les membres connectés le voient, jamais tes prix ni ton adresse email. Les profils n'apparaissent pas dans les moteurs de recherche." },
         { question: "Je peux y mettre des festivals\u00a0?", answer: "Oui. Indique le nom du festival comme lieu, et ajoute tous les artistes que tu y as vus le même jour." },
@@ -50,7 +60,7 @@ export const publicMessages = {
           { title: "Tes artistes et tes salles les plus vus", text: "Showmory compte chaque artiste à chaque concert, premières parties comprises, et classe tes groupes, tes salles et tes pays. Les classements changent dès que tu ajoutes un concert." },
           { title: "Tes années de concerts et ton budget", text: "Vois le nombre de concerts par année, la répartition de tes notes et ce que tu as dépensé en billets, au total et cette année." },
           { title: "Une image à partager en story", text: "Transforme tes chiffres en une image prête pour Instagram, TikTok, Snapchat ou WhatsApp. Elle est créée sur ton appareil, et rien n'est publié sans toi." },
-          { title: "Pour aller plus loin", text: "Avec l'abonnement facultatif Showmory Premium, tu as en plus le récap de ton année et des stats avancées : tes mois et tes jours de concert, tes découvertes, tes artistes les mieux notés et ton budget en détail." },
+          { title: "Pour aller plus loin", text: "Avec l'abonnement facultatif Showmory Premium, tu as en plus le récap de ton année, la carte de tes concerts et des stats avancées : tes mois et tes jours de concert, tes découvertes, tes artistes les mieux notés et ton budget en détail." },
         ],
       },
       import: {
@@ -109,11 +119,21 @@ export const publicMessages = {
       title: "All your gigs", titleEnd: "in one place",
       text: "Showmory is your online concert diary. Write down the dates, bands, venues and prices: it turns them into stats and rankings.",
       start: "Start for free",
+      tour: {
+        title: "Take a look inside", previous: "Previous image", next: "Next image",
+        screens: {
+          home: { title: "Your home", text: "Your next gig, your numbers and your latest tickets, as soon as you open it.", image: "The home page of Showmory: the next gig on a large ticket, with the countdown." },
+          gigs: { title: "Your gigs", text: "One ticket per gig, with your rating. Search for an artist, a venue or a year.", image: "The list of gigs, sorted by year, with the date, artist, venue, rating and price." },
+          stats: { title: "Your stats", text: "Your years, your artists and your venues, counted for you.", image: "The stats page: the gigs per year, then the total, the bands seen and the spending." },
+          feed: { title: "Your friends", text: "Their gigs, their ratings, and the ones you will share.", image: "The friends' feed: their upcoming gigs and the ones they have seen, with their ratings." },
+          map: { title: "Your map", text: "The cities and countries where you saw gigs, with Showmory Premium.", image: "The map of the gigs: one dot per city, larger where there were more gigs." },
+        },
+      },
       featuresTitle: "What you can do with Showmory",
       questionsTitle: "Common questions",
       questions: [
         { question: "How do I keep track of every concert I've been to?", answer: "Create an account, then add your gigs with the date, the artists and the venue. You can also add the price, a rating and your review. Your list stays sorted by year, and you can search it for an artist, a venue or a city." },
-        { question: "Is Showmory free?", answer: "Yes: your list, your stats, the import and your friends' feed are free, with no ads. The Showmory Premium subscription is optional. It supports the project and adds your year in review, advanced stats and the export of your gigs." },
+        { question: "Is Showmory free?", answer: "Yes: your list, your stats, the import and your friends' feed are free, with no ads. The Showmory Premium subscription is optional. It supports the project and adds your year in review, advanced stats, the map of your gigs, three colour themes, custom stories, a poster to print, a “Supporter” badge and the export of your gigs." },
         { question: "I already have a list in a spreadsheet. Do I have to type it again?", answer: "No. Import your Excel or CSV file, up to 2,000 gigs at a time. You check every line before saving." },
         { question: "Who can see my gigs?", answer: "Nobody, unless you show your profile. If you do, only members who are logged in can see it, and never your prices nor your email address. Profiles do not appear in search engines." },
         { question: "Can I add festivals?", answer: "Yes. Enter the name of the festival as the venue, and add all the artists you saw there on the same day." },
@@ -147,7 +167,7 @@ export const publicMessages = {
           { title: "Your most-seen artists and venues", text: "Showmory counts every artist at every gig, support acts included, and ranks your bands, venues and countries. The rankings change as soon as you add a gig." },
           { title: "Your years of gigs and your budget", text: "See how many gigs you went to each year, how your ratings are spread and what you spent on tickets, in total and this year." },
           { title: "An image to share as a story", text: "Turn your figures into an image ready for Instagram, TikTok, Snapchat or WhatsApp. It is created on your device, and nothing is posted without you." },
-          { title: "To go further", text: "With the optional Showmory Premium subscription, you also get your year in review and advanced stats: your gigs by month and by day, your discoveries, your best-rated artists and your budget in detail." },
+          { title: "To go further", text: "With the optional Showmory Premium subscription, you also get your year in review, the map of your gigs and advanced stats: your gigs by month and by day, your discoveries, your best-rated artists and your budget in detail." },
         ],
       },
       import: {

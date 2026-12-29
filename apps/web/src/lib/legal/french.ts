@@ -26,6 +26,7 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
       { title: "Contenus", content: [
         "Le nom Showmory, les textes et le graphisme du site ne peuvent pas être repris sans accord. Les noms des artistes et des salles appartiennent à leurs titulaires.",
         "Les notes et les avis sont écrits par les membres. Pour signaler un contenu illicite, écris à l'adresse email ci-dessus en indiquant la page, le contenu et la raison.",
+        "La carte des concerts utilise la liste de villes de [GeoNames](https://www.geonames.org/), adaptée pour Showmory, sous licence [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/), et les contours des pays de Natural Earth, qui sont dans le domaine public.",
       ] },
       { title: "Autres documents", content: ["Lis aussi les [conditions d'utilisation et de vente](/legal/terms) et la [politique de confidentialité](/legal/privacy)."] },
     ],
@@ -47,7 +48,7 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
         "Un contenu illicite peut être retiré, et un compte qui en publie malgré un avertissement peut être fermé. Tu es informé de la raison et tu peux la contester par email.",
       ] },
       { title: "4. L'abonnement Showmory Premium", content: [
-        "Showmory Premium est un service numérique en ligne. Il donne accès au récap de l'année, aux stats avancées et à l'export des concerts dans un classeur Excel, et il aide à financer le projet. Il fonctionne dans un navigateur récent, avec une connexion internet et un compte Showmory.",
+        "Showmory Premium est un service numérique en ligne. Il donne accès au récap de l'année, aux stats avancées, à la carte de tes concerts, aux thèmes de couleurs Agrumes, Rétro, et Bleu et corail, aux stories personnalisées, à l'affiche des concerts de l'année à imprimer, au badge « Soutien » et à l'export des concerts dans un classeur Excel, et il aide à financer le projet. Il fonctionne dans un navigateur récent, avec une connexion internet et un compte Showmory.",
         "Il est réservé aux personnes majeures, ou aux mineurs avec l'accord de leurs parents.",
       ] },
       { title: "5. Prix et paiement", content: [
@@ -104,7 +105,8 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
         [
           "Ton compte : identifiant, adresse email, mot de passe (sous une forme qui ne permet pas de le lire), langue, devise et thème. C'est nécessaire pour te fournir le service (contrat).",
           "Tes concerts : dates, artistes, lieux, prix, notes et avis. Ils servent à faire ta liste et tes statistiques (contrat).",
-          "Ton profil et les membres que tu suis : ils servent aux pages entre membres (contrat). Ton profil reste privé tant que tu ne choisis pas de le montrer. Tes prix et ton adresse email ne sont jamais montrés aux autres membres.",
+          "Ta carte de concerts, avec Showmory Premium : la ville de départ que tu choisis, si tu en choisis une, et les villes que tu précises. Elles servent à placer tes concerts et à estimer tes kilomètres (contrat). Personne d'autre ne les voit, et la carte n'envoie rien à un autre site. Tu peux retirer ta ville de départ depuis la carte, ou nous écrire pour la faire retirer si ton abonnement est terminé.",
+          "Ton profil et les membres que tu suis : ils servent aux pages entre membres (contrat). Ton profil reste privé tant que tu ne choisis pas de le montrer. Si tu es abonné à Showmory Premium, un badge « Soutien » le dit sur ton profil visible ; tu peux le masquer dans ton compte. Tes prix et ton adresse email ne sont jamais montrés aux autres membres.",
           "Ton abonnement : formule, prix, devise, dates et état du paiement (contrat). Tes factures sont gardées par obligation légale. Le numéro de ta carte est saisi chez Stripe : nous ne le voyons jamais.",
           "Des journaux techniques du serveur, dont l'adresse IP : ils servent à la sécurité et à la correction des pannes (intérêt légitime).",
         ],
@@ -121,7 +123,7 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
         "Certains de ces prestataires appartiennent à des groupes américains et peuvent traiter des données hors de l'Union européenne. Ces transferts sont encadrés par les clauses types de la Commission européenne ou par une décision d'adéquation.",
       ] },
       { title: "Combien de temps", content: [[
-        "Compte, concerts, notes et avis : jusqu'à ce que tu supprimes ton compte. Ils sont alors effacés tout de suite.",
+        "Compte, concerts, notes, avis et villes de ta carte : jusqu'à ce que tu supprimes ton compte. Ils sont alors effacés tout de suite.",
         "Liens envoyés par email : 24 heures pour confirmer une adresse, 30 minutes pour changer un mot de passe.",
         "Factures et preuves de paiement ou de rétractation, chez Stripe : 10 ans, comme la loi le demande pour la comptabilité.",
         "Journaux techniques : 30 jours.",

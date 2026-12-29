@@ -6,7 +6,7 @@ import { formatRating } from "../../lib/format";
 import type { Messages } from "../../lib/messages";
 import Button from "./button";
 import { LABEL } from "./field";
-import { Dot, dotFill, DOTS } from "./rating-dots";
+import { Star, starFill, STARS } from "./rating-stars";
 
 type RatingInputProps = { value: number | null; onChange: (value: number | null) => void; language: AppLanguage; labels: Messages };
 
@@ -20,12 +20,12 @@ export default function RatingInput({ value, onChange, language, labels }: Ratin
       <legend className={`mb-1 ${LABEL}`}>{labels.rating}</legend>
       <div className="flex min-h-12 items-center gap-4">
         <div className="-ml-1 flex" onPointerLeave={() => setPreview(null)}>
-          {DOTS.map((dot) => (
-            <span className="relative grid size-11 place-items-center" key={dot}>
-              <Dot fill={dotFill(shown, dot)} size={36} />
-              {[dot - 0.5, dot].map((rating) => (
+          {STARS.map((star) => (
+            <span className="relative grid size-11 place-items-center" key={star}>
+              <Star fill={starFill(shown, star)} size={40} />
+              {[star - 0.5, star].map((rating) => (
                 <label
-                  className={`absolute inset-y-0 w-1/2 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-current ${rating === dot ? "right-0" : "left-0"}`}
+                  className={`absolute inset-y-0 w-1/2 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-current ${rating === star ? "right-0" : "left-0"}`}
                   key={rating}
                   onPointerEnter={(event) => { if (event.pointerType === "mouse") setPreview(rating); }}
                 >

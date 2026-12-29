@@ -5,6 +5,7 @@ import { publicMessages } from "../lib/public-messages";
 import { requestLanguage } from "../lib/request-language";
 import { requestTheme } from "../lib/request-theme";
 import { SITE_NAME, SITE_URL } from "../lib/site";
+import { LOOKS } from "../lib/theme";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], display: "swap", variable: "--font-archivo" });
@@ -23,12 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Colour of the browser around the page: the ground of globals.css. */
-const GROUND = { light: "#ffffff", dark: "#14121a" };
-
 export async function generateViewport(): Promise<Viewport> {
-  const theme = await requestTheme();
-  return { themeColor: GROUND[theme], colorScheme: theme };
+  const { ground, scheme } = LOOKS[await requestTheme()];
+  return { themeColor: ground, colorScheme: scheme };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

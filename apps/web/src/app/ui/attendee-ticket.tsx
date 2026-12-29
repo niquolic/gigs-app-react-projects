@@ -5,7 +5,7 @@ import type { Attendee } from "../../lib/api";
 import type { Messages } from "../../lib/messages";
 import { profilePath } from "../../lib/return-path";
 import { toneOf } from "../../lib/tones";
-import RatingDots from "./rating-dots";
+import RatingStars from "./rating-stars";
 import Ticket from "./ticket";
 
 /** Member who was at a concert, or who will be, with what they thought of it. */
@@ -19,7 +19,7 @@ export default function AttendeeTicket({ attendee: { login, followed, rating, re
           {followed && <p className="type-print text-sm">{labels.followedMember}</p>}
           {review && <p className="mt-2 whitespace-pre-line wrap-break-word leading-snug">{review}</p>}
         </div>
-        {rating !== null && <RatingDots rating={rating} language={language} labels={labels} />}
+        {rating !== null && <RatingStars rating={rating} language={language} labels={labels} />}
       </div>
     </Ticket>
   );

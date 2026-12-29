@@ -5,7 +5,7 @@ import type { Messages } from "../../lib/messages";
 import { TONES, toneOf } from "../../lib/tones";
 import Barcode from "./barcode";
 import PosterName from "./poster-name";
-import RatingDots from "./rating-dots";
+import RatingStars from "./rating-stars";
 
 type GigPreviewProps = { gig: Pick<GigValues, "bands" | "date" | "venue" | "city" | "country" | "rating"> & { price: number | null }; language: AppLanguage; currency: string; labels: Messages };
 
@@ -23,7 +23,7 @@ export default function GigPreview({ gig, language, currency, labels }: GigPrevi
           <div className={headliner ? "" : "opacity-35"}><PosterName as="p" max={6} name={headliner ?? labels.artists} />{others.length > 0 && <p className="type-poster mt-3 wrap-break-word text-2xl">+ {others.join(", ")}</p>}</div>
           <p className="type-print min-h-10 text-sm">{[formatPlace(gig), gig.country].filter(Boolean).join(", ")}</p>
         </div>
-        <div className="flex h-22 items-center justify-between gap-4 border-t-2 border-dashed px-6">{gig.rating === null ? <span /> : <RatingDots rating={gig.rating} language={language} labels={labels} />}<Barcode className="h-10 w-28" /></div>
+        <div className="flex h-22 items-center justify-between gap-4 border-t-2 border-dashed px-6">{gig.rating === null ? <span /> : <RatingStars rating={gig.rating} language={language} labels={labels} />}<Barcode className="h-10 w-28" /></div>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stubBackend, type Reply } from "../../../test/backend";
 import { messages } from "../../lib/messages";
-import DashboardShell from "./dashboard-shell";
+import DashboardShell, { useDashboard } from "./dashboard-shell";
 
 const t = messages.fr;
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
@@ -49,6 +49,17 @@ it("saves the chosen theme with the other preferences", async () => {
   expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
+it("changes the language in the account, for the member and this browser", async () => {
+  Object.assign(replies, { "PUT /user/preferences": { body: { ...preferences, language: "en" } }, "PUT /api/language": {} });
+  const calls = stubBackend(replies);
+  await openShell();
+  await userEvent.selectOptions(screen.getByLabelText(t.language), "en");
+  expect(await screen.findByText(messages.en.prefsSaved)).toBeTruthy();
+  await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+  expect(calls.find(({ route }) => route === "PUT /user/preferences")?.body).toEqual({ ...preferences, language: "en" });
+  expect(calls.at(-1)).toEqual({ route: "PUT /api/language", body: { language: "en" } });
+});
+
 it("goes back to the former theme when the choice cannot be saved", async () => {
   replies["PUT /user/preferences"] = { status: 503, body: {} };
   stubBackend(replies);
@@ -68,6 +79,20 @@ it.each([["shows", true], ["hides", false]])("%s the link to withdraw when withd
 
 const GIG = { id: "1", bands: ["Muse"], date: "2024-05-04", city: "Lille", country: "France", venue: "Le Splendid", price: 30 };
 const subscription = (premium: boolean) => ({ body: { available: true, premium, offers: [], currencies: ["EUR"], current: null } });
+
+function EndSubscription() {
+  const { showSubscription } = useDashboard();
+  return <button onClick={() => showSubscription({ available: true, premium: false, offers: [], currencies: ["EUR"], current: null })}>end</button>;
+}
+
+it("goes back to the free theme when the subscription ends", async () => {
+  Object.assign(replies, { "GET /user/preferences": { body: { ...preferences, theme: "retro" } }, "GET /subscription": subscription(true) });
+  stubBackend(replies);
+  render(<DashboardShell language="fr" theme="retro"><EndSubscription /></DashboardShell>);
+  await waitFor(() => expect(document.documentElement.dataset.theme).toBe("retro"));
+  await userEvent.click(screen.getByRole("button", { name: "end" }));
+  await waitFor(() => expect(document.documentElement.dataset.theme).toBe("light"));
+});
 
 it("exports the gigs of a subscriber, from the server", async () => {
   Object.assign(replies, { "GET /getGigsByUserId": { body: [GIG] }, "GET /subscription": subscription(true), "GET /gigs/export": { body: [GIG] } });

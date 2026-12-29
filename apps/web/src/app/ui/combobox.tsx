@@ -12,17 +12,19 @@ export type ComboboxProps<T extends ComboboxOption = ComboboxOption> = Omit<Inpu
   onValueChange: (value: string) => void;
   onPick: (option: T) => void;
   maxOptions?: number;
+  /** Set to false when the server already chose the options: it can know a city by another name than the one shown. */
+  filtered?: boolean;
 };
 
 /** Free text field with suggestions. The parent must be positioned: the list takes its full width. */
-export default function Combobox<T extends ComboboxOption>({ value, options, onValueChange, onPick, maxOptions = 5, onKeyDown, onBlur, ...inputProps }: ComboboxProps<T>) {
+export default function Combobox<T extends ComboboxOption>({ value, options, onValueChange, onPick, maxOptions = 5, filtered = true, onKeyDown, onBlur, ...inputProps }: ComboboxProps<T>) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
 
   const query = normalize(value);
   const matches = open
-    ? options.filter((option) => normalize(option.value).includes(query) && (option.detail || option.value !== value)).slice(0, maxOptions)
+    ? options.filter((option) => !filtered || (normalize(option.value).includes(query) && (option.detail || option.value !== value))).slice(0, maxOptions)
     : [];
   const expanded = matches.length > 0;
   const activeOption = matches[active];

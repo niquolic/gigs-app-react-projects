@@ -2,6 +2,7 @@ import { createGigsApi } from "@gigs/shared/api/create-gigs-api";
 import type { GigStats, UserPreferences } from "@gigs/shared/api/contracts";
 import type { BandStat, CountryStat, Gig as SharedGig } from "@gigs/shared/types/gig";
 import type { ImportedGig } from "./gig-import";
+import type { Coordinates } from "./map-view";
 import { request, send } from "./request";
 import type { Theme } from "./theme";
 
@@ -22,7 +23,7 @@ export type Account = {
   pendingEmail: string | null;
   profile: ProfileSettings;
 };
-export type ProfileSettings = { isPublic: boolean; showReviews: boolean; showUpcoming: boolean };
+export type ProfileSettings = { isPublic: boolean; showReviews: boolean; showUpcoming: boolean; /** Badge of the subscribers. */ showSupport: boolean };
 export type VenueSuggestion = { name: string; city: string; country: string };
 /** Places recognised by the server. The countries are given by city. */
 export type KnownPlaces = { venues: VenueSuggestion[]; countries: Record<string, string> };
@@ -75,6 +76,18 @@ export type Recap = {
   lastGig: PublicGig | null;
   bestGig: PublicGig | null;
 };
+/** What the images to share can show: a year, or all the gigs. The server leaves the prices out. */
+export type Story = { totalGigs: number; bands: number; venues: number; cities: number; countries: number; months: number[]; topBands: BandStat[]; topVenue: VenueStat | null };
+
+/** City of the list of the server. The region can be empty. */
+export type Place = Coordinates & { id: number; name: string; region: string; countryCode: string };
+/** City as the member wrote it. Old gigs can miss one part. */
+export type PlaceName = { city: string | null; country: string | null };
+export type MapCity = { place: Place; name: string; writtenAs: PlaceName[]; gigs: number; lastGig: string; /** One way, in kilometres. Null without a home. */ distance: number | null };
+/** A city that the server does not choose alone: the member says which one it is. */
+export type UnplacedCity = { name: PlaceName; gigs: number; reason: "NO_CITY" | "UNKNOWN_COUNTRY" | "UNKNOWN_CITY" | "SEVERAL_CITIES"; candidates: Place[] };
+/** Map of the past gigs. The member is the only one to see it, and their home. */
+export type ConcertMap = { home: Place | null; cities: MapCity[]; countries: { code: string; gigs: number }[]; unplaced: UnplacedCity[]; travelled: number | null };
 
 export type Plan = "MONTHLY" | "YEARLY";
 export type Subscription = {
@@ -97,6 +110,8 @@ export type PublicProfile = {
   login: string;
   /** Whether the reader is the owner. */
   own: boolean;
+  /** Whether they support the project, and let it show. */
+  supporter: boolean;
   followed: boolean;
   followers: number;
   totalGigs: number;
@@ -126,6 +141,15 @@ export const api = {
   getYearStats: (page = 0) => request<Page<YearStat>>(`/getYearStatsOfUser?page=${page}`),
   getInsights: () => request<Insights>("/insights"),
   getRecap: (year: number) => request<Recap>(`/recap${query({ year })}`),
+  /** Past gigs of a year, oldest first. */
+  getRecapGigs: (year: number) => request<PublicGig[]>(`/recap/gigs${query({ year })}`),
+  /** Without a year, all the past gigs. */
+  getStory: (year?: number) => request<Story>(`/story${year === undefined ? "" : query({ year })}`),
+  getMap: () => request<ConcertMap>("/map"),
+  searchCities: (text: string, signal?: AbortSignal) => request<Place[]>(`/map/cities${query({ q: text })}`, { signal }),
+  setHome: (cityId: number) => send<void>("PUT", "/map/home", { cityId }),
+  removeHome: () => request<void>("/map/home", { method: "DELETE" }),
+  choosePlace: (names: PlaceName[], cityId: number) => send<void>("PUT", "/map/places", { names, cityId }),
   getSubscription: () => request<Subscription>("/subscription"),
   refreshSubscription: () => send<Subscription>("POST", "/subscription/refresh"),
   startCheckout: (plan: Plan, currency: string) => send<Redirect>("POST", "/subscription/checkout", { plan, currency }),

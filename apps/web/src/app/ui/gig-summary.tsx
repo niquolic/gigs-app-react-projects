@@ -7,7 +7,7 @@ import { formatPlace, isUpcoming } from "../../lib/format";
 import type { Messages } from "../../lib/messages";
 import { profilePath } from "../../lib/return-path";
 import { toneOf } from "../../lib/tones";
-import RatingDots from "./rating-dots";
+import RatingStars from "./rating-stars";
 import Ticket from "./ticket";
 import TicketDate from "./ticket-date";
 
@@ -41,7 +41,7 @@ export default function GigSummary({ gig, author, language, labels, aside, year 
           {gig.review && <p className="mt-2.5 whitespace-pre-line wrap-break-word leading-snug">{gig.review}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:max-w-[52%] sm:justify-end">
-          {!upcoming && gig.rating != null && <RatingDots rating={gig.rating} language={language} labels={labels} />}
+          {!upcoming && gig.rating != null && <RatingStars rating={gig.rating} language={language} labels={labels} />}
           {located && <Link className="py-2 font-bold underline underline-offset-4 hover:decoration-3" href={concertPath(gig)}>{upcoming ? labels.whoGoes : labels.whoWasThere}</Link>}
           {aside}
         </div>

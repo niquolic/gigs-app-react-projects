@@ -11,11 +11,11 @@ import { messages, type Messages } from "../../lib/messages";
 import { rememberPreference } from "../../lib/preference-cookie";
 import { ApiError } from "../../lib/request";
 import { returnPath, withReturnPath } from "../../lib/return-path";
-import { showTheme, type Theme } from "../../lib/theme";
+import { DEFAULT_THEME, isFreeTheme, showTheme, type Theme } from "../../lib/theme";
 import { BANDS, type Band } from "../../lib/tones";
 import { downloadWorkbook } from "../../lib/xlsx-writer";
 import type { AttendedConcert } from "../ui/attendance-button";
-import AccountSidebar from "../ui/account-sidebar";
+import AccountSidebar, { type AccountStatus } from "../ui/account-sidebar";
 import Alert from "../ui/alert";
 import Button from "../ui/button";
 import Container from "../ui/container";
@@ -56,7 +56,7 @@ export function useDashboard() {
 function lookOf(pathname: string): { band: Band; tab?: string } {
   if (pathname === "/dashboard") return { band: "pink", tab: pathname };
   if (pathname === "/dashboard/feed") return { band: "mint", tab: pathname };
-  if (pathname === "/dashboard/stats" || pathname === "/dashboard/insights" || pathname === "/dashboard/recap") return { band: "sky", tab: "/dashboard/stats" };
+  if (pathname === "/dashboard/stats" || pathname === "/dashboard/insights" || pathname === "/dashboard/recap" || pathname === "/dashboard/map") return { band: "sky", tab: "/dashboard/stats" };
   if (pathname.startsWith("/dashboard/subscription")) return { band: "mint" };
   if (pathname === "/dashboard/gigs" || pathname === "/dashboard/import") return { band: "yellow", tab: "/dashboard/gigs" };
   if (pathname === "/dashboard/concert") return { band: "yellow" };
@@ -80,7 +80,7 @@ export default function DashboardShell({ language, theme, children }: { language
   const [editing, setEditing] = useState<Gig | null>(null);
   const [copied, setCopied] = useState<AttendedConcert | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [accountStatus, setAccountStatus] = useState<{ error: boolean; message: string } | null>(null);
+  const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null);
   const [saving, setSaving] = useState(false);
 
   const t = messages[preferences.language];
@@ -117,6 +117,12 @@ export default function DashboardShell({ language, theme, children }: { language
     rememberPreference("theme", preferences.theme).then(() => router.refresh(), () => { /* Tried again at the next visit. */ });
   }, [ready, preferences.theme, theme, router]);
 
+  /** A theme of the subscription goes with it: the server does the same at the next visit. */
+  const showSubscription = useCallback((current: Subscription) => {
+    setSubscription(current);
+    if (!current.premium) setPreferences((shown) => isFreeTheme(shown.theme) ? shown : { ...shown, theme: DEFAULT_THEME });
+  }, []);
+
   const openAccount = useCallback(() => { setAccountStatus(null); setAccountOpen(true); }, []);
   const openCreate = useCallback(() => { setEditing(null); setCopied(null); setEditorOpen(true); }, []);
   const openCopy = useCallback((concert: AttendedConcert) => { setEditing(null); setCopied(concert); setEditorOpen(true); }, []);
@@ -141,10 +147,10 @@ export default function DashboardShell({ language, theme, children }: { language
     try {
       const saved = await api.updatePreferences(next);
       setPreferences(saved);
-      setAccountStatus({ error: false, message: messages[saved.language].prefsSaved });
+      setAccountStatus({ about: "preferences", error: false, message: messages[saved.language].prefsSaved });
     } catch (cause) {
       setPreferences(previous);
-      setAccountStatus({ error: true, message: errorMessage(cause, messages[previous.language]) });
+      setAccountStatus({ about: "preferences", error: true, message: errorMessage(cause, messages[previous.language]) });
     } finally { setSaving(false); }
   }
 
@@ -153,13 +159,13 @@ export default function DashboardShell({ language, theme, children }: { language
     try {
       // Asked to the server again: it checks the subscription.
       downloadWorkbook(gigsWorkbook(await api.exportGigs(), t), WORKBOOK_NAME);
-      setAccountStatus({ error: false, message: t.exported });
+      setAccountStatus({ about: "export", error: false, message: t.exported });
     } catch (cause) {
-      setAccountStatus({ error: true, message: cause instanceof ApiError && cause.code === "SUBSCRIPTION_REQUIRED" ? t.exportPremium : t.exportError });
+      setAccountStatus({ about: "export", error: true, message: cause instanceof ApiError && cause.code === "SUBSCRIPTION_REQUIRED" ? t.exportPremium : t.exportError });
     } finally { setSaving(false); }
   }
 
-  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, subscription, showSubscription: setSubscription, openAccount, openCreate, openCopy, openEdit, reload: load }), [gigs, version, preferences, t, account, subscription, openAccount, openCreate, openCopy, openEdit, load]);
+  const dashboard = useMemo(() => ({ gigs, version, preferences, t, account, subscription, showSubscription, openAccount, openCreate, openCopy, openEdit, reload: load }), [gigs, version, preferences, t, account, subscription, showSubscription, openAccount, openCreate, openCopy, openEdit, load]);
 
   const errorBanner = error !== null && <Alert retry={{ label: t.retry, onClick: () => void load() }}>{errorMessage(error, t)}</Alert>;
 
@@ -175,14 +181,14 @@ export default function DashboardShell({ language, theme, children }: { language
 
   return (
     <DashboardContext value={dashboard}>
-      <div className={`min-h-screen pb-24 sm:pb-0 ${BANDS[look.band]}`}>
+      <div className={`min-h-screen pb-24 md:pb-0 ${BANDS[look.band]}`}>
         <div className="on-color bg-band">
           <Container className="flex min-h-19 items-center justify-between gap-4 sm:min-h-21">
             <Logo href="/dashboard" />
-            <nav className="on-page fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t-2 bg-page pb-[env(safe-area-inset-bottom)] sm:on-color sm:static sm:flex sm:gap-1 sm:border-0 sm:bg-transparent sm:pb-0" aria-label={t.mainNav}>
+            <nav className="on-page fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t-2 bg-page pb-[env(safe-area-inset-bottom)] md:on-color md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:pb-0" aria-label={t.mainNav}>
               {tabs.map(({ href, label }) => {
                 const current = look.tab === href;
-                return <Link className={`flex min-h-15 items-center justify-center px-1 text-center text-sm font-bold leading-tight sm:min-h-11 sm:px-3.5 sm:text-base ${current ? "bg-action text-on-action" : "underline-offset-4 hover:underline"}`} key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>;
+                return <Link className={`flex min-h-15 items-center justify-center px-1 text-center text-sm font-bold leading-tight md:min-h-11 md:px-3.5 md:text-base ${current ? "bg-action text-on-action" : "underline-offset-4 hover:underline"}`} key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>;
               })}
             </nav>
             <Button variant="secondary" size="small" aria-haspopup="dialog" aria-expanded={accountOpen} aria-controls="account-sidebar" onClick={openAccount}>{t.account}</Button>

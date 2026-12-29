@@ -9,10 +9,10 @@ import Alert from "./alert";
 import Button, { ButtonLink } from "./button";
 import Checkbox from "./checkbox";
 
-type AccountProfileProps = { account: Account; onChange: (account: Account) => void; labels: Messages };
+type AccountProfileProps = { account: Account; /** Whether they have a badge to show. */ supporter: boolean; onChange: (account: Account) => void; labels: Messages };
 
 /** What the other users can see. Each choice is saved at once. */
-export default function AccountProfile({ account, onChange, labels }: AccountProfileProps) {
+export default function AccountProfile({ account, supporter, onChange, labels }: AccountProfileProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -40,6 +40,10 @@ export default function AccountProfile({ account, onChange, labels }: AccountPro
       {profile.isPublic && <div className="mt-2 space-y-2">
         <Checkbox label={labels.showReviews} checked={profile.showReviews} disabled={busy} onCheckedChange={(showReviews) => void save({ showReviews })} />
         <Checkbox label={labels.showUpcoming} checked={profile.showUpcoming} disabled={busy} onCheckedChange={(showUpcoming) => void save({ showUpcoming })} />
+        {supporter && <div>
+          <Checkbox label={labels.showSupport} checked={profile.showSupport} disabled={busy} onCheckedChange={(showSupport) => void save({ showSupport })} />
+          <p className="leading-snug">{labels.showSupportHint}</p>
+        </div>}
         <p className="type-print break-all border-2 border-dashed px-3 py-2.5 text-sm"><span className="sr-only">{labels.profileLink} : </span>{window.location.host}{path}</p>
         <div className="flex gap-2.5 pt-1">
           <Button size="small" className="flex-1" onClick={() => void copy()}>{labels.copyLink}</Button>

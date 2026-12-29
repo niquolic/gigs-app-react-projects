@@ -11,7 +11,7 @@ import LoadStatus from "./load-status";
 import PageHeader from "./page-header";
 import PremiumFeatures from "./premium-features";
 
-type PremiumPageProps<T> = { title: string; /** It must keep the same identity between renders. */ load: () => Promise<T>; children: (data: T) => ReactNode };
+type PremiumPageProps<T> = { title: string; /** It must keep the same identity between renders. */ load: () => Promise<T>; children: (data: T, reload: () => Promise<void>) => ReactNode };
 
 /** Page of the subscription. The server decides who can read it: the others are invited to subscribe. */
 export default function PremiumPage<T>({ title, load, children }: PremiumPageProps<T>) {
@@ -27,5 +27,5 @@ export default function PremiumPage<T>({ title, load, children }: PremiumPagePro
     </PageHeader>
   );
   if (!data) return <LoadStatus failed={error !== null} onRetry={() => void reload()} labels={t} />;
-  return children(data);
+  return children(data, reload);
 }

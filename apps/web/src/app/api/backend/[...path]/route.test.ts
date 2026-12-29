@@ -47,6 +47,11 @@ it("keeps the profiles for people who are logged in", async () => {
   expect(forwardedHeaders().get("Authorization")).toBe("Bearer jwt");
 });
 
+it("opens what the subscription brings: the server checks it", async () => {
+  session.token = "jwt";
+  for (const path of ["insights", "recap", "recap/gigs", "story", "gigs/export"]) expect((await call("GET", path)).status).toBe(204);
+});
+
 it("refuses unknown routes, wrong methods and other sites", async () => {
   session.token = "jwt";
   expect((await call("GET", "actuator/env")).status).toBe(404);

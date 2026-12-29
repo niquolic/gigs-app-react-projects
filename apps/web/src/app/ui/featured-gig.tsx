@@ -7,7 +7,7 @@ import { useDashboard } from "../(member)/dashboard-shell";
 import Barcode from "./barcode";
 import FeatureTicket from "./feature-ticket";
 import PosterName from "./poster-name";
-import RatingDots from "./rating-dots";
+import RatingStars from "./rating-stars";
 
 /** The gig at the top of the home page: the next one, or the latest one when nothing is planned. */
 export default function FeaturedGig({ gig }: { gig: Gig }) {
@@ -20,7 +20,7 @@ export default function FeaturedGig({ gig }: { gig: Gig }) {
     <FeatureTicket tilted tone={toneOf(headliner) === "pink" ? "yellow" : toneOf(headliner)} stub={<>
       <div>
         <p className="type-title text-2xl">{upcoming ? t.nextGig : t.lastGig}</p>
-        {!upcoming && gig.rating != null && <div className="mt-3"><RatingDots rating={gig.rating} language={language} labels={t} /></div>}
+        {!upcoming && gig.rating != null && <div className="mt-3"><RatingStars rating={gig.rating} language={language} labels={t} /></div>}
         {gig.venue && gig.city && <Link className="mt-1.5 inline-block py-2 font-bold underline underline-offset-4 hover:decoration-3" href={concertPath(gig)}>{upcoming ? t.whoGoes : t.whoWasThere}</Link>}
       </div>
       <Barcode className="h-12 max-md:max-w-32" />

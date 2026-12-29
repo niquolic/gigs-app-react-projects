@@ -21,6 +21,7 @@ export function errorMessage(cause: unknown, t: Messages): string {
     case "BILLING_UNAVAILABLE": return t.billingUnavailable;
     case "ALREADY_SUBSCRIBED": return t.alreadySubscribed;
     case "NO_SUBSCRIPTION": return t.noSubscription;
+    case "SUBSCRIPTION_REQUIRED": return `${t.premiumOnly}.`;
     case "WITHDRAWAL_CLOSED": return t.withdrawOver;
     default: return cause instanceof ApiError && cause.status === 400 ? t.invalidRequest : t.genericError;
   }

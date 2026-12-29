@@ -6,6 +6,7 @@ import { requestLanguage } from "../lib/request-language";
 import { messages } from "../lib/messages";
 import { SAMPLE_GIGS } from "../lib/sample-gigs";
 import { BANDS, TICKET_TONES } from "../lib/tones";
+import AppTour from "./ui/app-tour";
 import { ButtonLink } from "./ui/button";
 import Container from "./ui/container";
 import GuideLinks from "./ui/guide-links";
@@ -53,6 +54,7 @@ export default async function Home() {
         </div>
       </div>
       <main>
+        <Container className="pt-14 sm:pt-18"><Section title={t.tour.title}><AppTour language={language} /></Section></Container>
         <Container className="py-14 sm:py-18">
           <h2 className="type-title max-w-[15em] text-balance text-[2rem] sm:text-[2.75rem]">{t.featuresTitle}</h2>
           <div className="mt-8"><GuideLinks language={language} /></div>

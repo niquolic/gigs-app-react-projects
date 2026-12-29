@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { api, type SuggestionKind, type VenueSuggestion } from "../../lib/api";
 import { normalize } from "../../lib/text";
+import { useSuggestions } from "../../lib/use-suggestions";
 import Combobox, { type ComboboxOption, type ComboboxProps } from "./combobox";
 
 export type SharedOption = ComboboxOption & { city?: string; country?: string };
 
-const MIN_LENGTH = 2;
-const DELAY_MS = 200;
 const MAX_OPTIONS = 5;
 /** Kept for the names entered by other people when the user has many matches of their own. */
 const SHARED_ROOM = 2;
@@ -34,18 +33,7 @@ type SharedComboboxProps = Omit<ComboboxProps<SharedOption>, "options"> & {
 /** Text field that suggests the names of the user, then those entered by everyone. */
 export default function SharedCombobox({ kind, own, excluded = [], maxOptions = MAX_OPTIONS, value, onValueChange, onPick, ...props }: SharedComboboxProps) {
   const [typing, setTyping] = useState(false);
-  const [shared, setShared] = useState<SharedOption[]>([]);
-  const query = typing ? value.trim() : "";
-
-  useEffect(() => {
-    if (query.length < MIN_LENGTH) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      // Only a help: the names of the user stay available if this fails.
-      search(kind, query, controller.signal).then((found) => { if (!controller.signal.aborted) setShared(found); }).catch(() => undefined);
-    }, DELAY_MS);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [kind, query]);
+  const shared = useSuggestions(typing ? value.trim() : "", useCallback((text: string, signal: AbortSignal) => search(kind, text, signal), [kind]));
 
   const matching = own.filter((option) => normalize(option.value).includes(normalize(value)));
   const known = new Set([...excluded, ...matching.map((option) => option.key)]);

@@ -1,30 +1,16 @@
 import type { Messages } from "../../lib/messages";
-import { THEMES, type Theme } from "../../lib/theme";
-import { LABEL } from "./field";
+import { isFreeTheme, THEMES, type Theme } from "../../lib/theme";
+import OptionCards from "./option-cards";
 
-const LABELS = { light: "themeLight", dark: "themeDark" } as const satisfies Record<Theme, keyof Messages>;
-/** A few colours of each theme: they are written here because a page only knows the ones of its own theme. */
-const SAMPLES: Record<Theme, { ground: string; tickets: string[] }> = {
-  light: { ground: "#ffffff", tickets: ["#ff9ec4", "#ffd633", "#86c5ff"] },
-  dark: { ground: "#14121a", tickets: ["#ff85c8", "#f2f25a", "#6fd3ff"] },
-};
+const LABELS = { light: "themeLight", dark: "themeDark", citrus: "themeCitrus", retro: "themeRetro", coral: "themeCoral" } as const satisfies Record<Theme, keyof Messages>;
 
-type ThemeChoiceProps = { value: Theme; onChange: (theme: Theme) => void; disabled?: boolean; labels: Messages };
+type ThemeChoiceProps = { value: Theme; onChange: (theme: Theme) => void; disabled?: boolean; premium: boolean; /** By default, the look of the site. */ legend?: string; name?: string; labels: Messages };
 
-export default function ThemeChoice({ value, onChange, disabled, labels }: ThemeChoiceProps) {
-  return (
-    <fieldset className="min-w-0" disabled={disabled}>
-      <legend className={LABEL}>{labels.theme}</legend>
-      <div className="mt-1.5 grid grid-cols-2 gap-2.5">
-        {THEMES.map((theme) => (
-          <label className="flex cursor-pointer flex-col border-2 has-checked:outline-2 has-checked:outline-fg has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-fg has-disabled:cursor-wait has-disabled:opacity-60" key={theme}>
-            <span className="grid gap-1 p-2.5" style={{ background: SAMPLES[theme].ground }} aria-hidden="true">{SAMPLES[theme].tickets.map((color) => <span className="h-3" style={{ background: color }} key={color} />)}</span>
-            <span className="flex min-h-11 items-center gap-2 border-t-2 px-2.5 font-bold leading-tight">
-              <input className="size-5 shrink-0" type="radio" name="theme" checked={value === theme} onChange={() => onChange(theme)} />{labels[LABELS[theme]]}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
+export default function ThemeChoice({ legend, name = "theme", labels, ...props }: ThemeChoiceProps) {
+  const options = THEMES.map((theme) => ({
+    value: theme, label: labels[LABELS[theme]], premium: !isFreeTheme(theme),
+    // The attribute gives its colours to this part of the page only.
+    sample: <span className="grid gap-1 bg-page p-2.5" data-theme={theme}><span className="h-3 bg-pink" /><span className="h-3 bg-yellow" /><span className="h-3 bg-sky" /></span>,
+  }));
+  return <OptionCards {...props} name={name} legend={legend ?? labels.theme} options={options} labels={labels} />;
 }

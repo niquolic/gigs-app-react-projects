@@ -10,7 +10,7 @@ import AccountProfile from "./account-profile";
 import DeleteAccount from "./delete-account";
 
 const t = messages.fr;
-const NO_EMAIL: Account = { login: "alice", loginShareable: true, email: null, pendingEmail: null, profile: { isPublic: false, showReviews: false, showUpcoming: false } };
+const NO_EMAIL: Account = { login: "alice", loginShareable: true, email: null, pendingEmail: null, profile: { isPublic: false, showReviews: false, showUpcoming: false, showSupport: true } };
 const PENDING: Account = { ...NO_EMAIL, pendingEmail: "alice@example.test" };
 
 async function addEmail(onChange: (account: Account) => void) {
@@ -73,23 +73,33 @@ it("keeps the account when the password is wrong", async () => {
 it("makes the profile public, then shows its link", async () => {
   const onChange = vi.fn();
   const calls = stubBackend({ "PUT /user/profile": { body: PENDING } });
-  render(<AccountProfile account={NO_EMAIL} onChange={onChange} labels={t} />);
+  render(<AccountProfile supporter={false} account={NO_EMAIL} onChange={onChange} labels={t} />);
   expect(screen.queryByText(/\/u\/alice/)).toBeNull();
   await userEvent.click(screen.getByLabelText(t.publicProfileOn));
-  expect(calls[0].body).toEqual({ isPublic: true, showReviews: false, showUpcoming: false });
+  expect(calls[0].body).toEqual({ isPublic: true, showReviews: false, showUpcoming: false, showSupport: true });
   expect(onChange).toHaveBeenCalledWith(PENDING);
 });
 
 it("keeps the other choices when one changes", async () => {
   const calls = stubBackend({ "PUT /user/profile": { body: NO_EMAIL } });
-  render(<AccountProfile account={{ ...NO_EMAIL, profile: { isPublic: true, showReviews: true, showUpcoming: false } }} onChange={() => undefined} labels={t} />);
+  render(<AccountProfile supporter={false} account={{ ...NO_EMAIL, profile: { isPublic: true, showReviews: true, showUpcoming: false, showSupport: true } }} onChange={() => undefined} labels={t} />);
   expect(screen.getByRole("link", { name: t.openProfile }).getAttribute("href")).toBe("/u/alice");
   await userEvent.click(screen.getByLabelText(t.showUpcoming));
-  expect(calls[0].body).toEqual({ isPublic: true, showReviews: true, showUpcoming: true });
+  expect(calls[0].body).toEqual({ isPublic: true, showReviews: true, showUpcoming: true, showSupport: true });
+});
+
+it("lets a subscriber hide the support badge, and does not offer it to the others", async () => {
+  const calls = stubBackend({ "PUT /user/profile": { body: NO_EMAIL } });
+  const account = { ...NO_EMAIL, profile: { ...NO_EMAIL.profile, isPublic: true } };
+  const { rerender } = render(<AccountProfile supporter={false} account={account} onChange={() => undefined} labels={t} />);
+  expect(screen.queryByLabelText(t.showSupport)).toBeNull();
+  rerender(<AccountProfile supporter account={account} onChange={() => undefined} labels={t} />);
+  await userEvent.click(screen.getByLabelText(t.showSupport));
+  expect(calls[0].body).toEqual({ isPublic: true, showReviews: false, showUpcoming: false, showSupport: false });
 });
 
 it("asks for another login when the current one does not fit in a link", () => {
-  render(<AccountProfile account={{ ...NO_EMAIL, login: "alice@example.test", loginShareable: false }} onChange={() => undefined} labels={t} />);
+  render(<AccountProfile supporter={false} account={{ ...NO_EMAIL, login: "alice@example.test", loginShareable: false }} onChange={() => undefined} labels={t} />);
   expect((screen.getByLabelText(t.publicProfileOn) as HTMLInputElement).disabled).toBe(true);
   expect(screen.getByText(t.loginNotShareable)).toBeTruthy();
 });

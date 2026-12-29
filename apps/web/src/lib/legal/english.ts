@@ -26,6 +26,7 @@ export const englishDocuments: Record<LegalName, LegalDocument> = {
       { title: "Content", content: [
         "The Showmory name, the texts and the design of this site cannot be reused without permission. The names of artists and venues belong to their owners.",
         "Ratings and reviews are written by members. To report illegal content, write to the email address above with the page, the content and the reason.",
+        "The map of gigs uses the list of cities of [GeoNames](https://www.geonames.org/), adapted for Showmory, under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence, and the country outlines of Natural Earth, which are in the public domain.",
       ] },
       { title: "Other documents", content: ["Please also read the [terms of use and sale](/en/legal/terms) and the [privacy policy](/en/legal/privacy)."] },
     ],
@@ -47,7 +48,7 @@ export const englishDocuments: Record<LegalName, LegalDocument> = {
         "Illegal content can be removed, and an account that keeps publishing it after a warning can be closed. You are told why, and you can contest it by email.",
       ] },
       { title: "4. The Showmory Premium subscription", content: [
-        "Showmory Premium is an online digital service. It gives access to your year in review, to the advanced stats and to the export of your gigs to an Excel workbook, and it helps fund the project. It works in a recent browser, with an internet connection and a Showmory account.",
+        "Showmory Premium is an online digital service. It gives access to your year in review, to the advanced stats, to the map of your gigs, to the Citrus, Retro, and Blue and coral colour themes, to custom stories, to the printable poster of the gigs of the year, to the “Supporter” badge and to the export of your gigs to an Excel workbook, and it helps fund the project. It works in a recent browser, with an internet connection and a Showmory account.",
         "It is for adults, or for minors with the agreement of their parents.",
       ] },
       { title: "5. Price and payment", content: [
@@ -104,7 +105,8 @@ export const englishDocuments: Record<LegalName, LegalDocument> = {
         [
           "Your account: login, email address, password (in a form that cannot be read), language, currency and theme. We need them to provide the service (contract).",
           "Your gigs: dates, artists, venues, prices, ratings and reviews. They make your list and your stats (contract).",
-          "Your profile and the members you follow: they are used in the pages between members (contract). Your profile stays private until you choose to show it. Your prices and your email address are never shown to other members.",
+          "Your map of gigs, with Showmory Premium: the home city you choose, if you choose one, and the cities you specify. They are used to place your gigs and to estimate your kilometres (contract). Nobody else sees them, and the map sends nothing to another site. You can remove your home city from the map, or write to us to have it removed if your subscription has ended.",
+          "Your profile and the members you follow: they are used in the pages between members (contract). Your profile stays private until you choose to show it. If you subscribe to Showmory Premium, a “Supporter” badge says so on your visible profile; you can hide it in your account. Your prices and your email address are never shown to other members.",
           "Your subscription: plan, price, currency, dates and payment status (contract). Your invoices are kept because the law requires it. Your card number is typed on the page of Stripe: we never see it.",
           "Technical logs of the server, including the IP address: they are used for security and to fix failures (legitimate interest).",
         ],
@@ -121,7 +123,7 @@ export const englishDocuments: Record<LegalName, LegalDocument> = {
         "Some of these providers belong to American groups and can process data outside the European Union. These transfers are covered by the standard clauses of the European Commission or by an adequacy decision.",
       ] },
       { title: "For how long", content: [[
-        "Account, gigs, ratings and reviews: until you delete your account. They are then erased at once.",
+        "Account, gigs, ratings, reviews and the cities of your map: until you delete your account. They are then erased at once.",
         "Links sent by email: 24 hours to confirm an address, 30 minutes to change a password.",
         "Invoices and proofs of payment or withdrawal, at Stripe: 10 years, as accounting law requires.",
         "Technical logs: 30 days.",

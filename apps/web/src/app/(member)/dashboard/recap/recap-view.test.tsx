@@ -17,7 +17,7 @@ const RECAP: Recap = {
 };
 
 beforeEach(() => {
-  dashboard.current = { gigs: [{ date: "2999-01-01" }, { date: "2024-05-02" }, { date: "2023-05-02" }], version: 1, account: null, preferences: { language: "fr", currency: "EUR" }, t };
+  dashboard.current = { gigs: [{ date: "2999-01-01" }, { date: "2024-05-02" }, { date: "2023-05-02" }], version: 1, account: null, preferences: { language: "fr", currency: "EUR", theme: "light" }, subscription: null, t };
 });
 
 it("opens the latest year with a gig, and compares it with the one before", async () => {
@@ -33,6 +33,13 @@ it("changes the year", async () => {
   render(<RecapView />);
   await userEvent.selectOptions(await screen.findByLabelText(t.recapYear), "2023");
   expect(await screen.findByRole("heading", { name: `${t.recapTitle} 2023` })).toBeTruthy();
+});
+
+it("shares the year, and prints it", async () => {
+  stubBackend({ "GET /recap?year=2024": { body: RECAP } });
+  render(<RecapView />);
+  expect(await screen.findByRole("button", { name: t.share })).toBeTruthy();
+  expect(screen.getByRole("button", { name: t.poster })).toBeTruthy();
 });
 
 it("invites the others to subscribe", async () => {

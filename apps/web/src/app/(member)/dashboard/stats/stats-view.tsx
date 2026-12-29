@@ -76,9 +76,10 @@ export default function StatsView() {
           <Ranking key={`years-${version}`} title={t.years} load={loadYears} labels={t} />
         </div>
         <Section title={t.goFurther}>
-          <div className="grid gap-3.5 md:grid-cols-2">
+          <div className="grid gap-3.5 md:grid-cols-3">
             <ChoiceCard look={TONES.yellow} icon="calendar" title={t.recapCard} text={t.recapCardText} action={t.seeRecap} href="/dashboard/recap" />
             <ChoiceCard look={TONES.pink} icon="chart" title={t.insightsTitle} text={t.insightsCardText} action={t.seeInsights} href="/dashboard/insights" />
+            <ChoiceCard look={TONES.sky} icon="pin" title={t.mapCard} text={t.mapCardText} action={t.seeMap} href="/dashboard/map" />
           </div>
         </Section>
       </Container>

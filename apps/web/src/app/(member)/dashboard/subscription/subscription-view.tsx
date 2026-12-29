@@ -39,7 +39,7 @@ export default function SubscriptionView({ from }: { from?: "checkout" | "portal
         {from === "checkout" && (data.premium ? <Notice>{t.subscriptionThanks}</Notice>
           : <Notice action={<Button variant="secondary" size="small" className="shrink-0" onClick={() => void reload()}>{t.retry}</Button>}>{t.subscriptionPending}</Notice>)}
         {!data.current && !data.available && <Notice>{t.subscriptionClosed}</Notice>}
-        <Section title={t.premiumIncluded}><PremiumFeatures wide labels={t} /></Section>
+        <Section title={t.premiumIncluded}><PremiumFeatures labels={t} /></Section>
         {data.current ? <StopSubscription current={data.current} onChange={setData} /> : data.available && <Offers subscription={data} />}
       </Container>
     </>

@@ -193,7 +193,7 @@ function ImportReview({ file: { tables, sheet }, onSheetChange, onImported }: Im
           {visible.length > shown && <Button variant="link" className="mt-2 min-h-11" onClick={() => setShown((current) => current + ROWS_PER_PAGE)}>{t.more}</Button>}
         </Section>
         {error && <Alert>{error}</Alert>}
-        <div className="sticky bottom-19 z-10 bg-page py-3 sm:bottom-0"><Button size="large" className="w-full" disabled={saving || included.length === 0} onClick={() => void save()}>{saving ? t.importing : `${t.importAction} (${included.length})`}</Button></div>
+        <div className="sticky bottom-19 z-10 bg-page py-3 md:bottom-0"><Button size="large" className="w-full" disabled={saving || included.length === 0} onClick={() => void save()}>{saving ? t.importing : `${t.importAction} (${included.length})`}</Button></div>
       </>}
       {edited && <GigEditor gig={{ id: "", ...edited, price: edited.price ?? "" }} gigs={gigs} language={language} currency={currency} onSave={saveEdit} onClose={() => setEditing(null)} labels={t} />}
     </div>

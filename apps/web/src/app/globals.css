@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Two themes, "light" by default. The colours of the tickets change a little with the theme, and the text on them is
- * always dark. A surface then says what its content looks like: `on-page` for the ground of the page, `on-color` for a
- * coloured one. Components only use the names of @theme below, so that they fit in both, in both themes.
+ * Five themes, "light" by default: see lib/theme.ts. The colours of the tickets change with the theme, and keep the name
+ * they have in the default one: "pink" is orange in the citrus theme. The text on them is always dark. The attribute can
+ * be on any element, which shows its own part of the page in these colours. A surface then says what its content looks
+ * like: `on-page` for the ground of the page, `on-color` for a coloured one. Components only use the names of @theme
+ * below, so that they fit in both, in every theme.
  */
-:root {
+/* No theme and "light". */
+:root, [data-theme="light"] {
   color-scheme: light;
   --pink: #ff9ec4;
   --yellow: #ffd633;
@@ -26,7 +29,7 @@
   --select-arrow: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%2317130f'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E");
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
   --pink: #ff85c8;
   --yellow: #f2f25a;
@@ -45,6 +48,50 @@
   --on-field: #f6f4fa;
   --danger: #ff9a82;
   --select-arrow: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%23f6f4fa'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E");
+}
+
+[data-theme="citrus"], [data-theme="retro"], [data-theme="coral"] {
+  color-scheme: light;
+  --grey: #ecebe8;
+  --page: #ffffff;
+  --page-fg: var(--ink);
+  --page-action: var(--ink);
+  --page-on-action: #ffffff;
+  --field: #ffffff;
+  --on-field: var(--ink);
+  --danger: #b3260a;
+  --select-arrow: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%2317130f'%20stroke-width='2'%3E%3Cpath%20d='m4%206%204%204%204-4'/%3E%3C/svg%3E");
+}
+[data-theme="citrus"] {
+  --pink: #ff9a4d;
+  --yellow: #ffe45c;
+  --sky: #ffb8a1;
+  --red: #ff6f61;
+  --mint: #c5d65a;
+  --lavender: #ffd3a3;
+  --ink: #2b1408;
+  --page-soft: #73645c;
+}
+[data-theme="retro"] {
+  --pink: #e8a598;
+  --yellow: #e0b94f;
+  --sky: #9fbccb;
+  --red: #d9785a;
+  --mint: #a9c29a;
+  --lavender: #cbb8c9;
+  --ink: #2a2422;
+  --page: #fbfbf8;
+  --page-soft: #6b6765;
+}
+[data-theme="coral"] {
+  --pink: #8db6ff;
+  --yellow: #ff9477;
+  --sky: #cddfff;
+  --red: #ffb8a3;
+  --mint: #a9f0e4;
+  --lavender: #d5cbff;
+  --ink: #0d1b4c;
+  --page-soft: #606989;
 }
 
 @theme inline {

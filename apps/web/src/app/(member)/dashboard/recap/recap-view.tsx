@@ -14,6 +14,7 @@ import FirstGigs from "../../../ui/first-gigs";
 import GigSummary from "../../../ui/gig-summary";
 import PageHeader from "../../../ui/page-header";
 import PremiumPage from "../../../ui/premium-page";
+import PrintPoster from "../../../ui/print-poster";
 import RankingList from "../../../ui/ranking-list";
 import Section from "../../../ui/section";
 import { LabelledSelect } from "../../../ui/select";
@@ -36,7 +37,6 @@ export default function RecapView() {
 function RecapContent({ recap, years, onYearChange }: { recap: Recap; years: number[]; onYearChange: (year: number) => void }) {
   const { preferences: { language, currency }, t } = useDashboard();
   const { bestGig, complete, firstGig, lastGig, months, newBands, previousYearGigs, topBands, topVenue, totals, year } = recap;
-  const loadStory = useCallback(async () => ({ title: `${t.recapStory} ${year}`, totalGigs: totals.gigs, topBands, topVenue: topVenue ?? undefined }), [t, year, totals, topBands, topVenue]);
   const difference = totals.gigs - previousYearGigs;
   const comparison = difference === 0 ? t.sameAsLastYear : `${Math.abs(difference)} ${difference > 0 ? t.moreThan : t.lessThan}`;
   const highlights = [{ title: t.bestGig, gig: bestGig }, { title: t.firstGigOfYear, gig: firstGig }, { title: t.lastGigOfYear, gig: totals.gigs > 1 ? lastGig : null }];
@@ -45,7 +45,9 @@ function RecapContent({ recap, years, onYearChange }: { recap: Recap; years: num
     <>
       <PageHeader overlap title={`${t.recapTitle} ${year}`} subtitle={!complete && t.recapOngoing} action={<div className="flex flex-wrap items-end gap-2.5">
         {years.length > 1 && <LabelledSelect className="w-32" label={t.recapYear} value={year} onChange={(event) => onYearChange(Number(event.target.value))}>{years.map((item) => <option key={item} value={item}>{item}</option>)}</LabelledSelect>}
-        <ShareStory loadContent={loadStory} />
+        {/* The key closes a window left open on another year. */}
+        <ShareStory key={`story-${year}`} year={year} />
+        <PrintPoster key={`poster-${year}`} year={year} />
       </div>}>
         <FeatureTicket tilted tone="yellow" stub={<><p className="font-bold leading-snug">{previousYearGigs > 0 && `${comparison} ${year - 1}`}</p><Barcode className="h-12 max-md:max-w-32" /></>}>
           <p className="type-title text-[clamp(5rem,16vw,12rem)] leading-[.85]!">{totals.gigs}</p>

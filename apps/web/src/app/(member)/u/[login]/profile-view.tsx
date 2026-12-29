@@ -20,6 +20,7 @@ import PageHeader from "../../../ui/page-header";
 import PagedList from "../../../ui/paged-list";
 import RankingList from "../../../ui/ranking-list";
 import Section from "../../../ui/section";
+import SupportBadge from "../../../ui/support-badge";
 
 /** Profile of a user, as the other users see it: also what its owner gets. */
 export default function ProfileView({ login }: { login: string }) {
@@ -35,7 +36,7 @@ export default function ProfileView({ login }: { login: string }) {
     <>
       <PageHeader
         look="member" title={profile.login}
-        subtitle={<>{t.profileSubtitle}<span className="mt-1 block font-bold">{profile.followers} {profile.followers === 1 ? t.followerCountOne : t.followerCount}</span></>}
+        subtitle={<>{profile.supporter && <span className="mb-3.5 block"><SupportBadge labels={t} /></span>}{t.profileSubtitle}<span className="mt-1 block font-bold">{profile.followers} {profile.followers === 1 ? t.followerCountOne : t.followerCount}</span></>}
         action={!profile.own && <FollowButton size="large" login={profile.login} followed={profile.followed} onChange={(followed) => setData({ ...profile, followed, followers: profile.followers + (followed ? 1 : -1) })} labels={t} />}
       />
       <Container className="grid gap-12 pt-8 sm:gap-14 sm:pt-10">

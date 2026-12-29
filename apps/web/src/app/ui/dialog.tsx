@@ -15,10 +15,12 @@ type DialogProps = {
   children: ReactNode;
   /** Shown beside the content, on a large screen only. */
   aside?: ReactNode;
+  /** For a content on two columns. */
+  wide?: boolean;
 };
 
 /** Open as soon as it is rendered: a panel at the bottom of a phone, a centered window elsewhere. */
-export default function Dialog({ dialogRef, title, closeLabel, onRequestClose, onClose, children, aside }: DialogProps) {
+export default function Dialog({ dialogRef, title, closeLabel, onRequestClose, onClose, children, aside, wide = false }: DialogProps) {
   const titleId = useId();
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function Dialog({ dialogRef, title, closeLabel, onRequestClose, o
       onCancel={(event) => { event.preventDefault(); onRequestClose(); }}
       onClose={onClose}
       onMouseDown={(event) => { if (event.target === event.currentTarget) onRequestClose(); }}
-      className={`on-page fixed inset-x-0 bottom-0 top-auto m-0 max-h-none w-full max-w-none translate-y-0 overflow-visible bg-page p-0 opacity-100 outline-none transition duration-200 backdrop:bg-ink/70 starting:open:translate-y-6 starting:open:opacity-0 motion-reduce:transition-none sm:inset-0 sm:m-auto sm:h-fit sm:max-w-xl ${aside ? "lg:max-w-[1060px]" : ""}`}
+      className={`on-page fixed inset-x-0 bottom-0 top-auto m-0 max-h-none w-full max-w-none translate-y-0 overflow-visible bg-page p-0 opacity-100 outline-none transition duration-200 backdrop:bg-ink/70 starting:open:translate-y-6 starting:open:opacity-0 motion-reduce:transition-none sm:inset-0 sm:m-auto sm:h-fit ${wide ? "sm:max-w-3xl" : "sm:max-w-xl"} ${aside ? "lg:max-w-[1060px]" : ""}`}
     >
       <div className={aside ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]" : undefined}>
         <div className="flex max-h-[92dvh] min-w-0 flex-col sm:max-h-[90dvh]">
