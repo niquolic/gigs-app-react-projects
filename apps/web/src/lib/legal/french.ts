@@ -115,7 +115,7 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
       { title: "Qui les reçoit", content: [
         "Seulement les prestataires dont le service a besoin :",
         [
-          `${WEB_HOST.name} : hébergement du site et du serveur, en Belgique.`,
+          `${WEB_HOST.name} : hébergement du site, du serveur et des sauvegardes de la base, en Belgique.`,
           `Hébergement de la base de données : ${known("databaseHost")}.`,
           `Envoi des emails : ${known("emailHost")}.`,
           "Stripe Payments Europe, Limited (Irlande) : paiement, seulement si tu t'abonnes. Lis la [politique de confidentialité de Stripe](https://stripe.com/fr/privacy).",
@@ -127,6 +127,7 @@ export const frenchDocuments: Record<LegalName, LegalDocument> = {
         "Liens envoyés par email : 24 heures pour confirmer une adresse, 30 minutes pour changer un mot de passe.",
         "Factures et preuves de paiement ou de rétractation, chez Stripe : 10 ans, comme la loi le demande pour la comptabilité.",
         "Journaux techniques : 30 jours.",
+        "Sauvegardes de la base : 40 jours au plus. Ce que tu supprimes y reste pendant ce temps. Elles ne servent qu'à réparer une panne, et un compte supprimé est effacé à nouveau si l'une d'elles est restaurée.",
       ]] },
       { title: "Cookies", content: [
         "Le site n'utilise que des cookies nécessaires à son fonctionnement. Ils ne demandent pas de consentement, et aucun ne sert à te suivre.",

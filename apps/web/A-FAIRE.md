@@ -6,7 +6,8 @@
 
 ## 1. Réserver le nom (aujourd'hui)
 
-- [ ] Chercher « Showmory » et les noms proches dans la [base des marques de l'INPI](https://www.inpi.fr/base-marques), surtout en classes 9 (applications), 41 (divertissement) et 42 (services en ligne).
+- [x] Chercher « Showmory » exact à l'INPI : aucun résultat en France, en Europe et à l'international, le 29 décembre.
+- [ ] Chercher les noms proches dans la [base des marques de l'INPI](https://www.inpi.fr/base-marques), surtout en classes 9 (applications), 41 (divertissement) et 42 (services en ligne).
 - [ ] Réserver `showmory.com`, `showmory.fr` et `showmory.app`. Les trois étaient libres le 28 décembre au soir.
 - [ ] Activer la protection des données du propriétaire chez le vendeur, pour que ton adresse ne soit pas publique.
 - [ ] Choisir le domaine principal. Je conseille `showmory.com`, car le site est en français et en anglais. Les autres doivent rediriger vers lui, avec une redirection permanente (301).
@@ -101,6 +102,7 @@ Dès que tu encaisses, tu deviens un vendeur professionnel. Les points marqués 
 - [ ] Faire relire `src/lib/legal/french.ts` et `english.ts`. **À valider**, en particulier :
   - la liste des avantages de l'abonnement (article 4), complétée le 29 décembre ;
   - la confidentialité, qui parle maintenant de la carte, de la ville de départ et du badge ;
+  - la confidentialité encore, qui annonce des sauvegardes gardées 40 jours au plus, chez Google en Belgique ;
   - les garanties légales (article 9), écrites de mémoire et à comparer au texte officiel ;
   - le lien « Renoncer à mon abonnement (14 jours) », affiché seulement à un abonné connecté encore dans le délai. Il est aussi dans les conditions de vente et l'email de confirmation ;
   - les libellés « Résilier mon abonnement » et « Renoncer à mon abonnement (14 jours) », qui remplacent les formules proposées par la loi.
