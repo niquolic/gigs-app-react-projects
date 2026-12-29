@@ -1,8 +1,6 @@
-import { translatedMetadata } from "../../../../../lib/request-language";
-import WithdrawView from "./withdraw-view";
+import { notFound } from "next/navigation";
 
-export const generateMetadata = translatedMetadata((t) => ({ title: t.withdrawContract }));
-
-export default function WithdrawPage() {
-  return <WithdrawView />;
+/** This feature is temporarily unavailable during the free launch. */
+export default function DisabledFeaturePage(): never {
+  notFound();
 }
