@@ -11,7 +11,7 @@ import { messages, type Messages } from "../../lib/messages";
 import { rememberPreference } from "../../lib/preference-cookie";
 import { ApiError } from "../../lib/request";
 import { returnPath, withReturnPath } from "../../lib/return-path";
-import { DEFAULT_THEME, isFreeTheme, showTheme, type Theme } from "../../lib/theme";
+import { showTheme, type Theme } from "../../lib/theme";
 import { BANDS, type Band } from "../../lib/tones";
 import { downloadWorkbook } from "../../lib/xlsx-writer";
 import type { AttendedConcert } from "../ui/attendance-button";
@@ -88,11 +88,11 @@ export default function DashboardShell({ language, theme, children }: { language
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [gigList, prefs, currentAccount, currentSubscription] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null), api.getSubscription().catch(() => null)]);
+      const [gigList, prefs, currentAccount] = await Promise.all([api.getGigs(), api.getPreferences(), api.getAccount().catch(() => null)]);
       setGigs(gigList.sort((a, b) => b.date.localeCompare(a.date)));
       setPreferences(prefs);
       setAccount(currentAccount);
-      setSubscription(currentSubscription);
+      setSubscription(null);
       setVersion((current) => current + 1);
       setReady(true);
     } catch (cause) {
@@ -117,10 +117,9 @@ export default function DashboardShell({ language, theme, children }: { language
     rememberPreference("theme", preferences.theme).then(() => router.refresh(), () => { /* Tried again at the next visit. */ });
   }, [ready, preferences.theme, theme, router]);
 
-  /** A theme of the subscription goes with it: the server does the same at the next visit. */
-  const showSubscription = useCallback((current: Subscription) => {
-    setSubscription(current);
-    if (!current.premium) setPreferences((shown) => isFreeTheme(shown.theme) ? shown : { ...shown, theme: DEFAULT_THEME });
+  /** Kept in the dashboard context for compatibility; subscriptions are disabled for this launch. */
+  const showSubscription = useCallback((_current: Subscription) => {
+    setSubscription(null);
   }, []);
 
   const openAccount = useCallback(() => { setAccountStatus(null); setAccountOpen(true); }, []);
@@ -198,9 +197,9 @@ export default function DashboardShell({ language, theme, children }: { language
           {errorBanner && <div className="bg-band pb-2"><Container>{errorBanner}</Container></div>}
           {children}
         </main>
-        <SiteFooter language={preferences.language} labels={t} withdrawable={subscription?.current?.withdrawable} />
+        <SiteFooter language={preferences.language} labels={t} />
       </div>
-      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={() => void exportGigs()} canExport={gigs.length > 0} premium={subscription?.premium !== false} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
+      <AccountSidebar open={accountOpen} onClose={() => setAccountOpen(false)} preferences={preferences} onChange={(next) => void savePreferences(next)} onExport={() => void exportGigs()} canExport={false} premium={false} saving={saving} status={accountStatus} account={account} onAccountChange={setAccount} labels={t} />
       {editorOpen && <GigEditor gig={editing} copied={copied} gigs={gigs} language={preferences.language} currency={preferences.currency} onSave={saveGig} onDelete={editing ? () => void deleteGig(editing) : undefined} onClose={() => setEditorOpen(false)} labels={t} />}
     </DashboardContext>
   );

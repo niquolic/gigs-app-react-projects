@@ -81,11 +81,6 @@ export default function AccountSidebar({ open, onClose, preferences, onChange, o
           <Block><AccountEmail account={account} onChange={onAccountChange} labels={labels} /></Block>
         </>}
         <Block>
-          <h3 className="type-title text-xl">{labels.premium}</h3>
-          <p className="mb-4 mt-2 leading-snug">{labels.premiumShort}</p>
-          <ButtonLink variant="secondary" size="small" href="/dashboard/subscription" onClick={onClose}>{labels.seeSubscription}</ButtonLink>
-        </Block>
-        <Block>
           <h3 className="type-title text-xl">{labels.yourGigs}</h3>
           <p className="mb-4 mt-2 leading-snug" id="account-export-hint">{premium ? canExport ? labels.exportHint : labels.noGigs : labels.exportPremium}</p>
           <div className="flex flex-wrap gap-2.5">
